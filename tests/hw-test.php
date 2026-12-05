@@ -7,6 +7,7 @@ $P = __DIR__ . '/../src/usr/local/emhttp/plugins/qnap-hardware';
 if (!is_dir("$P/kit")) { fwrite(STDERR, "stage the kit first (run-tests.sh does)\n"); exit(2); }
 require "$P/include/issues.php";
 require "$P/include/qnaphw-anon.php";
+require_once __DIR__ . "/../kit/render/hwfx/lib/hwfx.php";
 $fail = 0;
 $is = function (string $what, $got, $want) use (&$fail) {
   if ($got === $want) echo "ok   $what\n"; else { echo "FAIL $what: got " . json_encode($got) . ', want ' . json_encode($want) . "\n"; $fail = 1; }
@@ -55,4 +56,17 @@ $plant = "sdk serial $serial in /dev/disk/by-id/ata-WDC_WD40EFPX_$serial\nhost n
 $left = array_filter([$serial, 'nas-example', '00:11:22:33:44:55', '10.0.0.7', 'fe80::1ff:fe23:4567:890a', '0a1b2c3d-1111', 'media disk', '0x5000c500a1b2c3d4', 'ZXCV1234'], function ($x) use ($t) { return stripos($t, $x) !== false; });
 $is('anonymiser: nothing planted survives', array_values($left), []);
 $is('anonymiser: the same value, the same placeholder', substr_count($t, '<serial-1>'), 2);
+// SATA serials where a real host has them: no sysfs "serial" attribute (that is NVMe only), the serial in VPD page 0x80
+// and in udev's database. With Unraid's state files out of reach (a drive Unraid does not list, or a report from a tree
+// without them) each serial must still be known. The truth: lsblk.json of the example host the server is built from.
+$host = __DIR__ . '/../kit/render/hwfx/hosts/unraid-16bay-sata-jbod';
+$sat = []; foreach (hwfx_json($host, 'lsblk')['blockdevices'] as $b) if ($b['tran'] === 'sata' && ($b['serial'] ?? '') !== '') $sat[] = $b['serial'];
+$k2 = qnaphw_anon_known(['disks_ini' => "$K/none", 'devs_ini' => "$K/none", 'block' => "$K/sys/block", 'udevdata' => "$K/run/udev/data",
+                         'usbdev' => "$K/none", 'dmi' => "$K/none", 'hostname' => "$K/none", 'passwd' => "$K/none", 'bylabel' => "$K/none"]);
+$is('anonymiser without disks.ini/devs.ini: every SATA serial known (' . count($sat) . ')', array_values(array_diff($sat, $k2['serial'])), []);
+$is('anonymiser: a SATA serial is replaced in a report line', strpos(qnaphw_anonymise("sdk {$sat[0]} ok", $k2)[0], $sat[0]), false);
+unlink(realpath("$K/sys/block/sdk/device") . '/vpd_pg80');
+$k3 = qnaphw_anon_known(['disks_ini' => "$K/none", 'devs_ini' => "$K/none", 'block' => "$K/sys/block", 'udevdata' => "$K/run/udev/data",
+                         'usbdev' => "$K/none", 'dmi' => "$K/none", 'hostname' => "$K/none", 'passwd' => "$K/none", 'bylabel' => "$K/none"]);
+$is('anonymiser without vpd_pg80: the serial from udev ID_SERIAL_SHORT, and ID_SERIAL whole', [array_values(array_diff($sat, $k3['serial'])), count(preg_grep('/^WDC_WD40EFPX_/', $k3['serial'])) > 0], [[], true]);
 exit($fail);
