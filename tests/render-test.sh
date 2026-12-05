@@ -22,7 +22,7 @@ for theme in black white gray azure; do
   done
   dom "http://127.0.0.1:$port/?tab=1" "$W/dom-$theme.html"; D=$W/dom-$theme.html
   [ "$(grep -o 'class="enc-bay ' "$D" | wc -l)" = 16 ] && grep -q 'data-enc-unit="0000:01:00.0"' "$D" && ok "$theme: Overview: live front view, 16 bays" || bad "$theme: front view"
-  grep -q '42 °C in HDD9' "$D" && grep -q '13 in 16 bays, 1 in standby' "$D" && grep -q 'HDD6: SMART error' "$D" && ok "$theme: Overview: unit card (drives, hottest, health)" || bad "$theme: unit card"
+  grep -q '42 °C in HDD9' "$D" && grep -q '12 in 16 bays, 1 in standby' "$D" && grep -q 'HDD6: SMART error' "$D" && ok "$theme: Overview: unit card (drives, hottest, health)" || bad "$theme: unit card"
   grep -q 'Bay map of QNAP TL-D1600S 1' "$D" && grep -q 'name="MAIN_BADGES"' "$D" && grep -q 'name="HISTORY"' "$D" && ok "$theme: Overview: bay map and settings" || bad "$theme: bay map/settings"
   grep -q 'samples kept' "$D" && ok "$theme: Overview: plugin health" || bad "$theme: health"
   grep -q 'QNAP TL-D1600S 1: drives' "$D" && grep -q 'controller 1 port 1 (ata21)' "$D" && grep -q 'ee349f37' "$D" && ok "$theme: Hardware: inventory" || bad "$theme: inventory"
@@ -34,7 +34,7 @@ done
 port=$(cat "$W/port-black"); E=http://127.0.0.1:$port/plugins/$NAME
 [ "$(curl -s -o /dev/null -w '%{http_code}' "$E/include/history.php")" = 405 ] && [ "$(curl -s -o /dev/null -w '%{http_code}' "$E/include/report.php")" = 405 ] && ok "endpoints: GET refused" || bad "GET"
 H=$(curl -s -d action=history -d range=3600 "$E/include/history.php")
-php -r '$j = json_decode($argv[1], true); exit($j["ok"] && count($j["units"]) === 1 && count($j["units"][0]["series"]) === 13 && count($j["units"][0]["t"]) >= 59 && $j["units"][0]["series"][1]["label"] === "HDD2 (sdj)" ? 0 : 1);' "$H" && ok "history endpoint: 1 h, 13 bays" || bad "history: $(head -c 300 <<<"$H")"
+php -r '$j = json_decode($argv[1], true); exit($j["ok"] && count($j["units"]) === 1 && count($j["units"][0]["series"]) === 12 && count($j["units"][0]["t"]) >= 59 && $j["units"][0]["series"][1]["label"] === "HDD2 (sdj)" ? 0 : 1);' "$H" && ok "history endpoint: 1 h, 12 bays" || bad "history: $(head -c 300 <<<"$H")"
 Rj=$(curl -s -d action=collect "$E/include/report.php")
 php -r '$j = json_decode($argv[1], true); $t = $j["text"] ?? ""; exit($j["ok"] && strpos($t, "### plugin view (qnap-hardware)") !== false && strpos($t, "bay HDD11: sdl") !== false && strpos($t, "nas-example") === false && !preg_match("/ENC\\d\\d[0-9a-f]{5}/", $t) ? 0 : 1);' "$Rj" && ok "report endpoint: collected, plugin view, no hostname or serial" || bad "report: $(head -c 400 <<<"$Rj")"
 curl -s -d action=bays "$E/kit/enclosures.php" | grep -q '"sdl":{"bay":"HDD11"' && ok "Main page labels endpoint" || bad "bays endpoint"

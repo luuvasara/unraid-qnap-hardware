@@ -1,7 +1,7 @@
 #!/bin/bash
 # shellcheck disable=SC2015,SC2016  # "check && ok || bad" is the test idiom; php -r code is single-quoted on purpose
-# mkserver.sh <dir> - a made-up server with a TL-D1600S for the tests: the kit's enclosure fixture (PCI ids, links, cabling and
-# contents of a measured unit, invented serials), Unraid's state files, a day of temperature history, /etc and /proc bits for
+# mkserver.sh <dir> - an example server with a TL-D1600S-type JBOD for the tests: the kit's enclosure fixture (example host
+# unraid-16bay-sata-jbod of kit/render/hwfx: PCI ids, links, cabling, twelve drives, invented serials), Unraid's state files, a day of temperature history, /etc and /proc bits for
 # the report, and stub lspci/lsusb/dmesg in <dir>/bin that print the card's lspci output as read on the unit.
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")/.." && pwd); K=$1
@@ -17,13 +17,13 @@ cp "$HERE/src/usr/local/emhttp/plugins/qnap-hardware/default/qnap-hardware.cfg" 
 F=$HERE/tests/fixtures/unit
 printf '#!/bin/bash\ncase "$*" in *-t*) cat %q ;; *) cat %q ;; esac\n' "$F/lspci-tvnn.txt" "$F/lspci-nn.txt" >"$K/bin/lspci"
 printf '#!/bin/bash\necho "Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub"\n' >"$K/bin/lsusb"
-printf '#!/bin/bash\necho "[    1.234567] ahci 0000:03:00.0: AHCI vers 0001.0301, 32 command slots, 6 Gbps, SATA mode"\necho "[    2.345678] ata21: SATA link up 6.0 Gbps (SStatus 133 SControl 300)"\necho "[    2.400000] ata21.00: ATA-8: ST32000641AS, 0001, max UDMA/133"\n' >"$K/bin/dmesg"
+printf '#!/bin/bash\necho "[    1.234567] ahci 0000:03:00.0: AHCI vers 0001.0301, 32 command slots, 6 Gbps, SATA mode"\necho "[    2.345678] ata21: SATA link up 6.0 Gbps (SStatus 133 SControl 300)"\necho "[    2.400000] ata21.00: ATA-8: WDC WD20EFPX, 0001, max UDMA/133"\n' >"$K/bin/dmesg"
 chmod 755 "$K/bin/"*
 # a day of history ending now: one line a minute, temperatures that drift; HDD2 (sdj) in standby for the last 6 hours
 php -r '
 $k = $argv[1]; $now = time(); $now -= $now % 60; $L = [];
 $base = ["HDD1" => ["sdk", 36], "HDD2" => ["sdj", 38], "HDD4" => ["sde", 40], "HDD5" => ["sdp", 38], "HDD6" => ["sdo", 41], "HDD8" => ["sdf", 39],
-         "HDD9" => ["sdn", 42], "HDD10" => ["sdm", 39], "HDD11" => ["sdl", 37], "HDD12" => ["sdi", 40], "SSD1" => ["sdh", 31], "SSD2" => ["sdg", 30], "SSD3" => ["sdd", 29]];
+         "HDD9" => ["sdn", 42], "HDD10" => ["sdm", 39], "HDD11" => ["sdl", 37], "HDD12" => ["sdi", 40], "SSD1" => ["sdh", 31], "SSD2" => ["sdg", 30]];
 for ($i = 1439; $i >= 0; $i--) {
   $t = $now - 60 * $i; $p = [];
   $j = 0;

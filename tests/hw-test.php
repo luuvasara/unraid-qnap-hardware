@@ -20,9 +20,9 @@ $is('cfg: a bad value falls back, nothing is run', [qnaphw_cfg(), file_exists("$
 copy("$P/default/qnap-hardware.cfg", "$K/boot/config/plugins/qnap-hardware/qnap-hardware.cfg");
 // history
 $line = qnaphw_sample_line($v, 1000);
-$is('sample line: every drive of a bay, standby as s', [substr($line, 0, 5), strpos($line, '1.HDD2=sdj:s') !== false, strpos($line, '1.HDD11=sdl:37') !== false, substr_count($line, '='), strpos($line, 'SSD4')], ['1000 ', true, true, 13, false]);
+$is('sample line: every drive of a bay, standby as s', [substr($line, 0, 5), strpos($line, '1.HDD2=sdj:s') !== false, strpos($line, '1.HDD11=sdl:37') !== false, substr_count($line, '='), strpos($line, 'SSD4')], ['1000 ', true, true, 12, false]);
 $h = qnaphw_history();
-$is('history: a day of samples parsed', [count($h), count($h[0]['v']), $h[count($h) - 1]['v']['1.HDD2']['standby']], [1440, 13, true]);
+$is('history: a day of samples parsed', [count($h), count($h[0]['v']), $h[count($h) - 1]['v']['1.HDD2']['standby']], [1440, 12, true]);
 file_put_contents("$K/var/run/qnap-hardware/history", "x 1.HDD1=sdk:36\n2000 1.HDD1=sdk:36 1.HDD2=../etc:3 junk 9.HDD3=sdz:999x\n", FILE_APPEND);
 $h2 = qnaphw_history();
 $is('history: odd lines and fields are skipped', [count($h2), array_keys(end($h2)['v'])], [1441, ['1.HDD1']]);
@@ -43,12 +43,13 @@ $is('issues: AER errors and a slow SATA link are found', [$iss2['pcie-errors'], 
 file_put_contents("$K/sys/bus/pci/devices/0000:05:00.0/aer_dev_correctable", "TOTAL_ERR_COR 0\n");
 file_put_contents("$K/sys/class/ata_link/link33/sata_spd", "6.0 Gbps\n");
 $fw = qnaphw_firmware($v);
-$is('firmware: enclosure and card not readable, each drive\'s revision', [$fw[0]['value'], $fw[1]['value'], count($fw), $fw[2]['value']], ['not readable', 'not readable', 15, '0001']);
+$is('firmware: enclosure and card not readable, each drive\'s revision', [$fw[0]['value'], $fw[1]['value'], count($fw), $fw[2]['value']], ['not readable', 'not readable', 14, '0001']);
 // the anonymiser: values of every kind planted, none survives
 $known = qnaphw_anon_known(['disks_ini' => "$K/var/local/emhttp/disks.ini", 'devs_ini' => "$K/var/local/emhttp/devs.ini", 'block' => "$K/sys/block",
                             'usbdev' => "$K/none", 'dmi' => "$K/none", 'hostname' => "$K/etc/hostname", 'passwd' => "$K/none", 'bylabel' => "$K/none"]);
-$serial = trim(file_get_contents("$K/sys/block/sdk/device/serial"));
-$plant = "sdk serial $serial in /dev/disk/by-id/ata-WDC_WD30EFRX-68EUZN0_$serial\nhost nas-example up\nmac 00:11:22:33:44:55 ip 10.0.0.7 ip6 fe80::1ff:fe23:4567:890a\n"
+$serial = '';   // a SATA disk has no serial in sysfs: it is in its by-id link (and lsblk)
+foreach (glob("$K/dev/disk/by-id/ata-*") as $l) if (basename(readlink($l)) === 'sdk') $serial = substr(strrchr(basename($l), '_'), 1);
+$plant = "sdk serial $serial in /dev/disk/by-id/ata-WDC_WD40EFPX_$serial\nhost nas-example up\nmac 00:11:22:33:44:55 ip 10.0.0.7 ip6 fe80::1ff:fe23:4567:890a\n"
        . "uuid 0a1b2c3d-1111-4000-8000-00000000000a LABEL=\"media disk\" wwn-0x5000c500a1b2c3d4\nSerial Number:    ZXCV1234\n";
 [$t, $n] = qnaphw_anonymise($plant, $known);
 $left = array_filter([$serial, 'nas-example', '00:11:22:33:44:55', '10.0.0.7', 'fe80::1ff:fe23:4567:890a', '0a1b2c3d-1111', 'media disk', '0x5000c500a1b2c3d4', 'ZXCV1234'], function ($x) use ($t) { return stripos($t, $x) !== false; });
