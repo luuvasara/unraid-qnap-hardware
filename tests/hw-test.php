@@ -59,7 +59,7 @@ $is('anonymiser: the same value, the same placeholder', substr_count($t, '<seria
 // SATA serials where a real host has them: no sysfs "serial" attribute (that is NVMe only), the serial in VPD page 0x80
 // and in udev's database. With Unraid's state files out of reach (a drive Unraid does not list, or a report from a tree
 // without them) each serial must still be known. The truth: lsblk.json of the example host the server is built from.
-$host = __DIR__ . '/../kit/render/hwfx/hosts/unraid-16bay-sata-jbod';
+$host = __DIR__ . '/../kit/render/hwfx/hosts/16bay-sata-jbod';
 $sat = []; foreach (hwfx_json($host, 'lsblk')['blockdevices'] as $b) if ($b['tran'] === 'sata' && ($b['serial'] ?? '') !== '') $sat[] = $b['serial'];
 $k2 = qnaphw_anon_known(['disks_ini' => "$K/none", 'devs_ini' => "$K/none", 'block' => "$K/sys/block", 'udevdata' => "$K/run/udev/data",
                          'usbdev' => "$K/none", 'dmi' => "$K/none", 'hostname' => "$K/none", 'passwd' => "$K/none", 'bylabel' => "$K/none"]);

@@ -1,7 +1,7 @@
 #!/bin/bash
 # shellcheck disable=SC2015,SC2016  # "check && ok || bad" is the test idiom; php -r code is single-quoted on purpose
 # mkserver.sh <dir> - an example server with a TL-D1600S-type JBOD for the tests: the kit's enclosure fixture (example host
-# unraid-16bay-sata-jbod of kit/render/hwfx: PCI ids, links, cabling, twelve drives, invented serials), Unraid's state files, a day of temperature history, /etc and /proc bits for
+# 16bay-sata-jbod of kit/render/hwfx: PCI ids, links, cabling, twelve drives, invented serials), Unraid's state files, a day of temperature history, /etc and /proc bits for
 # the report, and stub lspci/lsusb/dmesg in <dir>/bin that print the card's lspci output as read on the unit.
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")/.." && pwd); K=$1
