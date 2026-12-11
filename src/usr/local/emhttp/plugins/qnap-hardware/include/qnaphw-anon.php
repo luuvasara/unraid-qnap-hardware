@@ -85,6 +85,7 @@ function qnaphw_anonymise(string $t, array $known): array {
     ['mac',  '/(?<![0-9a-f:-])[0-9a-f]{2}([:-])(?:[0-9a-f]{2}\1){4}[0-9a-f]{2}(?![0-9a-f:-])/i', 0],
     ['uuid', '/(?<![0-9a-f-])[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?![0-9a-f-])/i', 0],
     ['label', '/((?:PART)?LABEL=)("[^"\n]*"|\S+)/', 2],
+    ['partuuid', '/(PARTUUID=)("?)(?!<)([0-9a-f]{8}-[0-9a-f]{2})(?![0-9a-z-])/i', 3],   // before the UUID= rule, which would match inside PARTUUID=
     ['uuid', '/((?:UUID|UUID_SUB)=)("?)(?!<)([0-9A-Fa-f][0-9A-Fa-f-]{3,63})/', 3],
     ['partuuid', '/(?<![0-9a-z-])[0-9a-f]{8}-[0-9a-f]{2}(?![0-9a-z-])/i', 0],
     ['ipv6', '/(?<![0-9a-z:.])(?:[0-9a-f]{1,4}:){7}[0-9a-f]{1,4}(?:\/\d{1,3})?(?![0-9a-z:])/i', 0],
