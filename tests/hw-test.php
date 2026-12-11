@@ -81,6 +81,21 @@ $is('anonymiser: the same value, the same placeholder', substr_count($t, '<seria
 [$t2] = qnaphw_anonymise("root=PARTUUID=12345678-01 and by-partuuid/12345678-01 and UUID=3e6be9de-8139-11d1-9106-a43f08d823a6\n", $known);
 $is('anonymiser: PARTUUID= and the bare partition id get the same placeholder', [substr_count($t2, '<partuuid-1>'), substr_count($t2, '<uuid-1>'), strpos($t2, '12345678') === false], [2, 1, true]);
 // SATA serials where a real host has them: no sysfs "serial" attribute (that is NVMe only), the serial in VPD page 0x80
+// S1 (sibling kind): every disk id form the producer side writes (Unraid's disks.ini/devs.ini "id"): with and without the
+// "_3<16 hex>" WWN suffix, NVMe, a USB bridge id with its "-0:0" LUN, and shapes that cannot be split. No fixture serial and
+// no fixture WWN may be left in the report, and an id that cannot be split is masked whole.
+$s1 = ['WDC_WD40EFPX-68C6CN0_WD-EXAMPLE0001', 'ST4000VN006-3CW104_EXAMPLE0002', 'Samsung_SSD_980_1TB_EXAMPLE0003', 'Generic_Flash_Disk_EXAMPLE0004', 'ODDSHAPEEXAMPLE0005', 'Model_X_A1'];
+$w1 = ['3500a07510e8d9a01', '3500a07510e8d9a02', '3500a07510e8d9a03'];
+$ids = ["{$s1[0]}_{$w1[0]}", "{$s1[1]}_{$w1[1]}", $s1[2], "{$s1[3]}-0:0", $s1[4]];
+$ini = ''; foreach ($ids as $j => $id) $ini .= "[d$j]\nid=\"$id\"\n";
+@mkdir("$K/s1"); file_put_contents("$K/s1/disks.ini", $ini);
+$ks = qnaphw_anon_known(['disks_ini' => "$K/s1/disks.ini", 'devs_ini' => "$K/none", 'block' => "$K/none", 'udevdata' => "$K/none", 'usbdev' => "$K/none",
+                         'dmi' => "$K/none", 'hostname' => "$K/none", 'passwd' => "$K/none", 'bylabel' => "$K/none"]);
+$rep = ''; foreach ($ids as $id) $rep .= "/dev/disk/by-id/ata-$id\n$id\n";
+$rep .= "{$s1[0]} {$s1[1]} {$s1[2]} {$s1[3]} wwn={$w1[0]} {$w1[1]} {$s1[4]}\n";
+[$ts] = qnaphw_anonymise($rep, $ks);
+$left = []; foreach (array_merge(array_slice($s1, 0, 5), array_slice($w1, 0, 2)) as $v) if (stripos($ts, $v) !== false) $left[] = $v;
+$is('anonymiser: no serial and no WWN of any disk-id form survives', $left, []);
 // and in udev's database. With Unraid's state files out of reach (a drive Unraid does not list, or a report from a tree
 // without them) each serial must still be known. The truth: lsblk.json of the example host the server is built from.
 $host = __DIR__ . '/../kit/render/hwfx/hosts/16bay-sata-jbod';

@@ -17,7 +17,7 @@ function qnaphw_read(string $f): string { $v = @file_get_contents($f); return $v
 function qnaphw_lines(string $f): array { return @file($f, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: []; }
 
 function qnaphw_anon_known(array $p): array {
-  $k = ['serial' => [], 'host' => [], 'user' => [], 'label' => [], 'uuid' => []];
+  $k = ['serial' => [], 'wwn' => [], 'host' => [], 'user' => [], 'label' => [], 'uuid' => []];
   foreach ([$p['disks_ini'], $p['devs_ini']] as $f) {
     $ini = is_readable($f) ? @parse_ini_file($f, true, INI_SCANNER_RAW) : false;
     if (!is_array($ini)) continue;
@@ -25,8 +25,11 @@ function qnaphw_anon_known(array $p): array {
       $id = is_array($d) ? (string)($d['id'] ?? '') : '';
       if ($id === '') continue;
       $id = preg_replace('/-\d+:\d+$/', '', $id);                 // USB ids end in "-0:0" (LUN)
+      // some ids end in the WWN: <model>_<serial>_3<16 hex>. Take the WWN off first, or it is learned as "the serial" and the real one stays readable
+      if (preg_match('/^(.*)_(3[0-9a-f]{16})$/i', $id, $m)) { $k['wwn'][] = $m[2]; $id = $m[1]; }
       $i = strrpos($id, '_');
       if ($i !== false && strlen($id) - $i > 4) $k['serial'][] = substr($id, $i + 1);
+      else $k['serial'][] = $id;                                  // an id that cannot be split is masked whole, never passed through
     }
   }
   foreach (glob(($p['usbdev'] ?? '/sys/bus/usb/devices') . '/*/serial') ?: [] as $f) {
@@ -54,7 +57,7 @@ function qnaphw_anon_known(array $p): array {
   }
   foreach (glob(($p['bylabel'] ?? '/dev/disk/by-label') . '/*') ?: [] as $f) $k['label'][] = stripcslashes(basename($f));   // udev escapes as \x20
   // serials and UUIDs are matched anywhere (they sit inside ids like WDC_..._<serial>), so very short ones are left to the patterns
-  foreach ($k as $c => $l) $k[$c] = array_values(array_unique(array_filter(array_map('trim', $l), fn($v) => strlen($v) >= (in_array($c, ['serial', 'uuid'], true) ? 6 : 2))));
+  foreach ($k as $c => $l) $k[$c] = array_values(array_unique(array_filter(array_map('trim', $l), fn($v) => strlen($v) >= (in_array($c, ['serial', 'wwn', 'uuid'], true) ? 6 : 2))));
   return $k;
 }
 
