@@ -34,8 +34,8 @@ echo 'HISTORY="no"' >"$A/boot/config/plugins/qnap-hardware/qnap-hardware.cfg"; b
 DRIVEMAP_ROOT=$K php "$P/scripts/qnaphw-sample" && [ "$(wc -l <"$K/var/run/qnap-hardware/history")" = 1440 ] && tail -1 "$K/var/run/qnap-hardware/history" | grep -qE '^[0-9]+ 1\.HDD9=sdn:42 ' && ok "sampler: one line, the oldest dropped at 24 h" || bad "sampler: $(tail -1 "$K/var/run/qnap-hardware/history" | head -c 200)"
 # the sampler when the replacement of the history fails: what was there stays, and the run says it failed
 R2=$W/runfail; rm -rf "$R2"; mkdir -p "$R2"; printf '1000000000 1.HDD1=sdn:40\n1000000060 1.HDD1=sdn:41\n' >"$R2/history"; cp "$R2/history" "$R2/history.keep"; ln -s /dev/full "$R2/history.new"
-DRIVEMAP_ROOT=$K QNAPHW_RUN=$R2 php "$P/scripts/qnaphw-sample" >"$R2/out" 2>&1; rc=$?
-[ "$rc" != 0 ] && cmp -s "$R2/history" "$R2/history.keep" && [ ! -e "$R2/history.new" ] && [ ! -L "$R2/history.new" ] && ok "sampler: a write that fails (disk full) keeps the old history, no temp file, exit status $rc" || bad "sampler, failed write: exit $rc, history is now: $(stat -c "%F, %s bytes" "$R2/history"), temp file $(find "$R2" -name history.new | wc -l)"
+DRIVEMAP_ROOT=$K QNAPHW_RUN=$R2 timeout 30 php "$P/scripts/qnaphw-sample" >"$R2/out" 2>&1; rc=$?
+[ "$rc" != 0 ] && timeout 10 cmp -s "$R2/history" "$R2/history.keep" && [ ! -e "$R2/history.new" ] && [ ! -L "$R2/history.new" ] && ok "sampler: a write that fails (disk full) keeps the old history, no temp file, exit status $rc" || bad "sampler, failed write: exit $rc, history is now: $(stat -c "%F, %s bytes" "$R2/history"), temp file $(find "$R2" -name history.new | wc -l)"
 R3=$W/runfail2; rm -rf "$R3"; mkdir -p "$R3/history"
 DRIVEMAP_ROOT=$K QNAPHW_RUN=$R3 php "$P/scripts/qnaphw-sample" >"$R3/out" 2>&1; rc=$?
 [ "$rc" != 0 ] && [ ! -e "$R3/history.new" ] && ok "sampler: a replacement that fails (rename) says so and leaves no temp file" || bad "sampler, failed rename: exit $rc, temp file $(find "$R3" -name history.new | wc -l)"
