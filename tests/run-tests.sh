@@ -12,6 +12,8 @@ P=$HERE/src/usr/local/emhttp/plugins/qnap-hardware
 rm -rf "$P/kit"; mkdir -p "$P/kit/enclosures"; cp "$HERE"/kit/runtime/drivemap/*.php "$P/kit/"; cp "$HERE"/kit/runtime/drivemap/enclosures/*.json "$P/kit/enclosures/"
 trap 'rm -rf "$P/kit"' EXIT
 out=$(php "$T/hw-test.php" "$K" 2>&1) && ok "logic: $(grep -c '^ok' <<<"$out") checks" || { bad "logic:"; grep -v '^ok' <<<"$out"; }
+# the report says when its collector failed or timed out
+if out=$(bash "$T/report-status-test.sh" 2>&1); then ok "report: collector exit status, $(grep -c '^ok' <<<"$out") checks"; else bad "report collector exit status:"; grep -v '^ok' <<<"$out"; fi
 # the collector reads only what it is pointed at; its output anonymised has no serial of the fixture
 R=$(QNAPHW_SYS=$K/sys QNAPHW_PROC=$K/proc QNAPHW_ETC=$K/etc QNAPHW_KERNEL=6.18.58-Unraid QNAPHW_BIN_LSPCI=$K/bin/lspci QNAPHW_BIN_LSUSB=$K/bin/lsusb QNAPHW_BIN_DMESG=$K/bin/dmesg bash "$P/scripts/qnaphw-report")
 grep -q 'ASM2824 PCIe Gen3 Packet Switch' <<<"$R" && grep -q '0000:03:00.0 0x1b21:0x1164 sub 0x1baa:0xc021' <<<"$R" && grep -q 'cap=ee349f37' <<<"$R" && grep -q 'ata21 port_no=1 pci=0000:03:00.0 sata_spd=6.0 Gbps' <<<"$R" && ok "collector: card, ids, capabilities, SATA links" || bad "collector: $(head -c 600 <<<"$R")"
