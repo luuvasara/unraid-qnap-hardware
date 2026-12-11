@@ -8,7 +8,7 @@
   root.dataset.ready = '1';
   var url = root.dataset.endpoint, box = root.querySelector('[data-qhw="charts"]'), msg = root.querySelector('[data-qhw="msg"]');
   var PALETTE = ['#1f77b4', '#d62728', '#2ca02c', '#9467bd', '#e377c2', '#17becf', '#bcbd22', '#ff7f0e', '#8c564b', '#7f7f7f', '#0b6e4f', '#c2185b', '#3949ab', '#6d4c41', '#00897b', '#5e35b1'];
-  var plots = [];
+  var plots = [], seq = 0;   // seq: the number of the newest history request; the answer of an older one is dropped
   function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; }
   function say(t) { msg.textContent = t; }
   function range() { var r = root.querySelector('input[name="qhw-range"]:checked'); return r ? r.value : '86400'; }
@@ -57,12 +57,13 @@
     });
   }
   function load() {
+    var mine = ++seq;
     say('Loading...');
     var b = new URLSearchParams({ action: 'history', range: range() });
     if (typeof csrf_token !== 'undefined') b.append('csrf_token', csrf_token);
     fetch(url, { method: 'POST', body: b, credentials: 'same-origin' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-      .then(function (j) { if (!j || !j.ok) throw new Error((j && j.error) || 'unexpected reply'); if (!window.uPlot) throw new Error('the graph library did not load'); draw(j); })
-      .catch(function (e) { say('The history could not be loaded: ' + e.message + '.'); });
+      .then(function (j) { if (mine !== seq) return; if (!j || !j.ok) throw new Error((j && j.error) || 'unexpected reply'); if (!window.uPlot) throw new Error('the graph library did not load'); draw(j); })
+      .catch(function (e) { if (mine !== seq) return; say('The history could not be loaded: ' + e.message + '.'); });
   }
   root.querySelectorAll('input[name="qhw-range"]').forEach(function (r) { r.addEventListener('change', load); });
   load();
