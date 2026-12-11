@@ -2,6 +2,11 @@
 
 Copied by the build from the <CHANGES> block of qnap-hardware.plg; edit the .plg, not this file.
 
+## 2026.12.11a
+- The plugin file names its issue tracker (support=), so the Plugins page can link to it.
+- The package carries its description: installing it now shows what the plugin is for under "PACKAGE DESCRIPTION:" instead of an empty heading.
+- Shared plugin kit updated (139ebb6): the drive map behind the bay map and Main page labels finds each drive by an id that does not change (WWN, NVMe id, else model and serial) and knows more of its names. Nothing to set.
+
 ## 2026.12.05a
 - Report: the anonymiser also takes SATA and SAS drive serials from the kernel (VPD page 0x80) and from udev, not only from Unraid's disk list and the NVMe serial attribute, so a drive serial is replaced also for a drive that Unraid does not list.
 - After updating, nothing needs restarting.
