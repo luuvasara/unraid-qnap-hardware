@@ -41,6 +41,24 @@ curl -s -d action=bays "$E/kit/enclosures.php" | grep -q '"sdl":{"bay":"HDD11"' 
 curl -s -d action=view "$E/kit/enclosures.php" | grep -q '"HDD2":{"device":"sdj","slot":"Dev 2","temp":"standby"' && ok "live view endpoint" || bad "view endpoint"
 [ -f "$W/web-black/plugins/$NAME/QnapHWBadges.page" ] && ok "Main page labels page in the package" || bad "badges page"
 
+# four drives taken out while the server ran: their ports keep a link (as the empty ones do), the kernel's error record shows
+# the drop; no port reports its top speed (example data, 2026-12-11)
+G=$HERE/tests/.work/server-gone; bash "$HERE/tests/mkserver.sh" "$G" && php "$HERE/kit/render/enclosure-gone-fixture.php" "$G" || bad "gone fixture"
+for theme in black white; do
+  web=$W/web-gone-$theme; stage_web "$web" || exit 1; port=$(free_port)
+  DRIVEMAP_ROOT=$G QNAPHW_SYS=$G/sys QNAPHW_PROC=$G/proc QNAPHW_ETC=$G/etc start_harness "$web" "$port" "$theme" "$TABS"
+  shot "http://127.0.0.1:$port/?tab=1" "$OUT/$NAME-overview-gone-$theme.png"; shot "http://127.0.0.1:$port/?tab=3" "$OUT/$NAME-hardware-gone-$theme.png"
+  dom "http://127.0.0.1:$port/?tab=1" "$W/gone-$theme.html"; D=$W/gone-$theme.html
+  grep -q '8 in 16 bays, 1 in standby; 4 bays lost their drive since the server started' "$D" && ok "$theme gone: Overview counts" || bad "$theme gone: Overview counts"
+  grep -q 'HDD1, HDD6, HDD9, HDD10: no drive answers any more.' "$D" && grep -q 'If you removed them, nothing is wrong' "$D" && ok "$theme gone: Health says what happened and what to do" || bad "$theme gone: Health"
+  grep -q '<td colspan="7"><i class="fa fa-warning orange-text" aria-hidden="true"></i> No drive answers. A drive was on this port (ata32)' "$D" && ok "$theme gone: bay map row" || bad "$theme gone: bay map row"
+  tr -d '\n' <"$D" >"$D.flat"
+  grep -q '<th scope="row">HDD3</th><td>controller 3 port 2 (ata30)</td><td>6.0 Gbps</td><td>-</td>' "$D.flat" && grep -q '<th scope="row">HDD1</th><td>controller 3 port 4 (ata32)</td><td>6.0 Gbps</td><td>drive gone</td>' "$D.flat" && ! grep -q '<td>6.0 Gbps of ' "$D.flat" && ok "$theme gone: Hardware ports: bays from the cabling, no 'of <unknown>'" || bad "$theme gone: Hardware ports"
+  grep -q 'A drive.s SATA link runs below the port.s speed</th><td><i class="fa fa-check' "$D" && ok "$theme gone: slow-link issue not raised" || bad "$theme gone: slow-link issue"
+  if grep -E "PHP (Warning|Fatal|Parse|Notice|Deprecated)" "$web.log" | head -5; then bad "$theme gone: PHP errors"; fi
+done
+Rg=$(curl -s -d action=collect "http://127.0.0.1:$port/plugins/$NAME/include/report.php")
+php -r '$t = json_decode($argv[1], true)["text"] ?? ""; exit(preg_match("/bay HDD1: gone since 2026-11-23 \\d\\d:\\d\\d \\(ata32\\)/", $t) && strpos($t, "bay HDD3: empty") !== false ? 0 : 1);' "$Rg" && ok "report: gone and empty bays" || bad "report gone: $(head -c 300 <<<"$Rg")"
 render_cleanup
 [ $fail = 0 ] && echo "ALL PASSED" || echo FAILED
 exit $fail

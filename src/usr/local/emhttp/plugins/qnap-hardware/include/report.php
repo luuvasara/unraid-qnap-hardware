@@ -18,7 +18,7 @@ function qnaphw_report_view(): string {
     $o .= "unit {$u['name']} {$u['unit']}: card {$u['card']} switch {$u['switch']} subsystem {$u['subsystem']} controllers " . implode(',', $u['controllers'])
         . ' cabling ' . ($u['cabling'] ? implode(',', $u['cabling']) : '-') . ($u['confirmed'] ? ' (confirmed)' : ' (not confirmed)') . "\n";
     foreach ($u['links'] as $l) $o .= "link {$l['name']} {$l['to']}: " . enclosure_link_text($l['speed'], $l['width']) . ' of ' . enclosure_link_text($l['want_speed'], $l['want_width']) . " {$l['state']}\n";
-    foreach ($u['bays'] as $b) $o .= "bay {$b['bay']}: " . ($b['device'] === '' ? 'empty' : "{$b['device']} {$b['model']} | {$b['slot']} | " . enclosure_temp_text($b) . " | {$b['state']} | SMART {$b['smart']['text']}") . "\n";
+    foreach ($u['bays'] as $b) $o .= "bay {$b['bay']}: " . ($b['device'] === '' ? ($b['state'] === 'gone' ? 'gone since ' . ($b['port']['since'] ? date('Y-m-d H:i', $b['port']['since']) : 'boot') . " ({$b['port']['ata']})" : 'empty') : "{$b['device']} {$b['model']} | {$b['slot']} | " . enclosure_temp_text($b) . " | {$b['state']} | SMART {$b['smart']['text']}") . "\n";
     foreach ($u['unplaced_rows'] as $r) $o .= "on the card, no bay: {$r['device']} {$r['model']} ({$r['label']})\n";
   }
   foreach (qnaphw_issues($v) as $i) $o .= "issue {$i['id']}: {$i['state']} | {$i['status']}\n";

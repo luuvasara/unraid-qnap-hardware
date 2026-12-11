@@ -45,6 +45,20 @@ file_put_contents("$K/sys/bus/pci/devices/0000:05:00.0/aer_dev_correctable", "TO
 file_put_contents("$K/sys/class/ata_link/link33/sata_spd", "6.0 Gbps\n");
 $fw = qnaphw_firmware($v);
 $is('firmware: enclosure and card not readable, each drive\'s revision', [$fw[0]['value'], $fw[1]['value'], count($fw), $fw[2]['value']], ['not readable', 'not readable', 14, '0001']);
+// 2026-12-11: four drives taken out while the server ran (ports keep a link, as the empty ones do); no port reports its top speed
+$G = "$K-gone"; exec('rm -rf ' . escapeshellarg($G)); mkdir($G, 0755, true);
+(function () use ($G) { $ENCLOSURE_FIXTURE = $G; foreach (['enclosure-fixture', 'enclosure-state-fixture', 'enclosure-gone-fixture'] as $f) require __DIR__ . "/../kit/render/$f.php"; })();
+putenv("DRIVEMAP_ROOT=$G");
+$vg = enclosure_view(['cabling_file' => "$G/none.json"]); foreach ($vg['units'] as &$x) $x['hw'] = enclosure_hw($x, $x['bays'], $G); unset($x);   // qnaphw_view() keeps the first server's view
+$ug = $vg['units'][0];
+$pg = []; foreach ($ug['hw']['controllers'] as $c) foreach ($c['ports'] as $p) $pg[$p['ata']] = $p;
+$is('gone: the bays whose drive went away, the empty ones stay empty', [array_values(array_map(function ($b) { return $b['bay']; }, array_filter($ug['bays'], function ($b) { return $b['state'] === 'gone'; }))), count(array_filter($ug['bays'], function ($b) { return $b['state'] === 'empty'; }))],
+    [['HDD9', 'HDD10', 'HDD1', 'HDD6'], 4]);
+$ig = []; foreach (qnaphw_issues($vg) as $i) $ig[$i['id']] = [$i['state'], $i['status']];
+$is('unknown top speed: the slow-link issue is not raised', $ig['sata-link-slow'], ['ok', 'Not seen on this server']);
+$is('hardware ports: every port with its bay, also empty and gone ones', [$pg['ata30']['bay'], $pg['ata32']['bay'], $pg['ata32']['gone'], $pg['ata32']['limit']], ['HDD3', 'HDD1', true, null]);
+$is('firmware rows only for drives that answer', count(qnaphw_firmware($vg)), 10);
+putenv("DRIVEMAP_ROOT=$K");
 // the anonymiser: values of every kind planted, none survives
 $known = qnaphw_anon_known(['disks_ini' => "$K/var/local/emhttp/disks.ini", 'devs_ini' => "$K/var/local/emhttp/devs.ini", 'block' => "$K/sys/block",
                             'usbdev' => "$K/none", 'dmi' => "$K/none", 'hostname' => "$K/etc/hostname", 'passwd' => "$K/none", 'bylabel' => "$K/none"]);

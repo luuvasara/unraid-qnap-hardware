@@ -19,7 +19,7 @@
       "id": "sata-link-slow",
       "title": "A drive's SATA link runs below the port's speed",
       "check": "sata",
-      "text": "A drive linked at a lower SATA speed than the port supports. Older drives link at 3.0 Gbps by design; for a 6 Gbps drive, reseat it in its tray and check the cable between card and enclosure.",
+      "text": "A drive linked at a lower SATA speed than the port supports. Older drives link at 3.0 Gbps by design; for a 6 Gbps drive, reseat it in its tray and check the cable between card and enclosure. Ports that do not report their top speed (the kernel shows \"<unknown>\", as most AHCI ports do) are not compared.",
       "source": "SATA link speed from sysfs (ata_link sata_spd against hw_sata_spd_limit)"
     },
     {

@@ -26,7 +26,7 @@ function qnaphw_issues(?array $view = null): array {
           break;
         case 'sata':
           foreach ($u['hw']['controllers'] as $c) foreach ($c['ports'] as $p)
-            if ($p['device'] !== '' && $p['limit'] !== '' && $p['speed'] !== $p['limit']) $hits[] = "$n, " . ($p['bay'] ?: $p['device']) . ": {$p['speed']} of {$p['limit']}";
+            if (enclosure_port_slow($p)) $hits[] = "$n, " . ($p['bay'] ?: $p['device']) . ": {$p['speed']} of {$p['limit']}";
           break;
         case 'cabling':
           if ($u['cabling'] && $u['ports_known'] && !$u['confirmed']) $hits[] = $n;

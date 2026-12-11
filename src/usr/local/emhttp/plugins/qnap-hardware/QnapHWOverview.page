@@ -22,13 +22,15 @@ $qsmart = ['healthy' => 'fa-thumbs-o-up green-text', 'error' => 'fa-thumbs-o-dow
   $n = count(array_filter($u['bays'], function ($b) { return $b['device'] !== ''; }));
   $sb = count(array_filter($u['bays'], function ($b) { return $b['standby']; }));
   $bad = array_filter($u['bays'], function ($b) { return in_array($b['smart']['state'], ['error', 'failed'], true) || in_array($b['state'], ['disabled', 'missing', 'invalid'], true); });
-  $down = array_filter($u['links'], function ($l) { return $l['state'] !== 'ok'; }); ?>
+  $down = array_filter($u['links'], function ($l) { return $l['state'] !== 'ok'; });
+  $cnt = enclosure_counts($u); $gone = enclosure_gone_advice($u['bays']); ?>
 <div class="title"><span class="left"><i class="fa fa-th title"></i><?=qnaphw_h("{$u['name']} {$u['unit']}")?></span><span class="qhw-sub"><?=qnaphw_h("{$u['card']} card at {$u['switch']}")?></span></div>
 <?=enclosure_front_html($u)?>
 <dl class="qhw-facts">
-  <dt>Drives</dt><dd><?=qnaphw_h("$n in " . count($u['bays']) . ' bays' . ($sb ? ", $sb in standby" : ''))?></dd>
+  <dt>Drives</dt><dd><?=qnaphw_h("$n in " . count($u['bays']) . ' bays' . ($sb ? ", $sb in standby" : '') . ($cnt['gone'] ? "; {$cnt['gone']} bay" . ($cnt['gone'] > 1 ? 's' : '') . ' lost ' . ($cnt['gone'] > 1 ? 'their drive' : 'its drive') . ' since the server started' : ''))?></dd>
   <dt>Hottest drive</dt><dd><?=qnaphw_h($hot !== null ? "$hot °C in $hotBay" : 'no reading (drives in standby are not woken)')?></dd>
-  <dt>Health</dt><dd><?php if ($bad): ?><i class="fa fa-warning orange-text" aria-hidden="true"></i> <?=qnaphw_h(implode(', ', array_map(function ($b) { return "{$b['bay']}: " . ($b['smart']['state'] === 'error' || $b['smart']['state'] === 'failed' ? "SMART {$b['smart']['text']}" : $b['state_text']); }, $bad)))?><?php else: ?><i class="fa fa-check green-text" aria-hidden="true"></i> no drive with errors<?php endif; ?></dd>
+  <dt>Health</dt><dd><?php if ($bad): ?><i class="fa fa-warning orange-text" aria-hidden="true"></i> <?=qnaphw_h(implode(', ', array_map(function ($b) { return "{$b['bay']}: " . ($b['smart']['state'] === 'error' || $b['smart']['state'] === 'failed' ? "SMART {$b['smart']['text']}" : $b['state_text']); }, $bad)))?><?php elseif (!$gone): ?><i class="fa fa-check green-text" aria-hidden="true"></i> no drive with errors<?php endif; ?>
+<?php if ($gone): ?><?=$bad ? '<br>' : ''?><i class="fa fa-warning orange-text" aria-hidden="true"></i> <?=implode('<br>', array_map('qnaphw_h', $gone))?><?php endif; ?></dd>
   <dt>Card link</dt><dd><?php if ($down): ?><i class="fa fa-warning orange-text" aria-hidden="true"></i> <?=qnaphw_h(implode('; ', array_map(function ($l) { return "{$l['name']} trained down ({$l['state']})"; }, $down)))?><?php else: ?><i class="fa fa-check green-text" aria-hidden="true"></i> <?=qnaphw_h(enclosure_link_text($u['links'][0]['speed'] ?? null, $u['links'][0]['width'] ?? null))?>, all links at full speed<?php endif; ?></dd>
   <dt>Cabling</dt><dd><?=qnaphw_h($u['confirmed'] ? 'confirmed' : 'not confirmed: confirm it with Locate in QNAP Expansion, Enclosures')?></dd>
   <dt>Fans and LEDs</dt><dd>run by the enclosure itself; not visible to the server</dd>
@@ -39,7 +41,8 @@ $qsmart = ['healthy' => 'fa-thumbs-o-up green-text', 'error' => 'fa-thumbs-o-dow
 <thead><tr><th scope="col">Bay</th><th scope="col">Device</th><th scope="col">Slot</th><th scope="col">Model</th><th scope="col">Size</th><th scope="col">Temp.</th><th scope="col">State</th><th scope="col">SMART</th></tr></thead><tbody>
 <?php foreach ($u['bays'] as $b): ?>
 <tr><th scope="row"><?=qnaphw_h($b['bay'])?></th>
-<?php if ($b['device'] === ''): ?><td colspan="7">empty</td>
+<?php if ($b['device'] === '' && $b['state'] === 'gone'): ?><td colspan="7"><i class="fa <?=ENCLOSURE_ICON['gone']?>" aria-hidden="true"></i> <?=qnaphw_h($b['state_text'])?></td>
+<?php elseif ($b['device'] === ''): ?><td colspan="7">empty</td>
 <?php else: ?><td><?=qnaphw_h($b['device'])?></td><td><?=qnaphw_h($b['slot'] ?: '-')?></td><td><?=qnaphw_h($b['model'])?></td><td><?=qnaphw_h(qnaphw_size($b['size']))?></td>
 <td><?=qnaphw_h(enclosure_temp_text($b))?></td><td><i class="fa <?=ENCLOSURE_ICON[$b['state']] ?? ''?>" aria-hidden="true"></i> <?=qnaphw_h($b['state_text'])?></td>
 <td title="<?=qnaphw_h($b['smart']['title'])?>"><?php if (isset($qsmart[$b['smart']['state']])): ?><i class="fa <?=$qsmart[$b['smart']['state']]?>" aria-hidden="true"></i> <?php endif; ?><?=qnaphw_h($b['smart']['text'])?></td><?php endif; ?></tr>

@@ -2,6 +2,12 @@
 
 Copied by the build from the <CHANGES> block of qnap-hardware.plg; edit the .plg, not this file.
 
+## 2026.12.11c
+- A bay whose drive went away while the server ran (taken out, or it stopped answering) now shows as "drive gone" instead of empty, with the time the kernel let go of it. Overview counts it ("8 in 16 bays; 4 bays lost their drive since the server started") and Health says what to do if it was not on purpose. If you removed the drive, this clears at the next reboot.
+- Hardware: a port that does not report its top speed (most do not) is no longer shown as "6.0 Gbps of unknown", and the known issue "A drive's SATA link runs below the port's speed" is no longer raised for it.
+- Hardware: every port row shows its bay, also for empty bays and drives that went away (it showed "-").
+- Shared plugin kit updated (7f5d8d3).
+
 ## 2026.12.11b
 - Report: when the collector fails or hits its 90 s time limit, the report now says so ("### collector incomplete: ...") instead of looking complete; before, its exit status was never read.
 - After updating, nothing needs restarting.

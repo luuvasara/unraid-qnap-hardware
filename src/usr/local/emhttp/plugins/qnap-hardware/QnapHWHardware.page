@@ -40,8 +40,8 @@ $huv = @parse_ini_file(qnaphw_root() . '/etc/unraid-version') ?: [];
 <?php foreach ($u['hw']['controllers'] as $c) foreach ($c['ports'] as $p):
   $b = null; foreach ($u['bays'] as $x) if ($x['device'] === $p['device'] && $p['device'] !== '') $b = $x;
   $sm = $b ? qnaphw_smart_attrs($b['slot_id']) : []; ?>
-<tr><th scope="row"><?=qnaphw_h($p['bay'] ?: '-')?></th><td><?=qnaphw_h("controller {$c['n']} port {$p['port_no']} ({$p['ata']})")?></td><td><?=qnaphw_h($p['speed'] . ($p['limit'] !== '' && $p['limit'] !== $p['speed'] ? " of {$p['limit']}" : ''))?></td>
-<td><?=qnaphw_h($p['device'] ?: '-')?></td><td><?=qnaphw_h($b['model'] ?? '')?></td><td><?=qnaphw_h($b ? qnaphw_size($b['size']) : '')?></td><td><?=qnaphw_h($p['rev'] ?: '-')?></td>
+<tr><th scope="row"><?=qnaphw_h($p['bay'] ?: '-')?></th><td><?=qnaphw_h("controller {$c['n']} port {$p['port_no']} ({$p['ata']})")?></td><td><?php if (enclosure_port_slow($p)): ?><i class="fa fa-warning orange-text" aria-hidden="true"></i> <?php endif; ?><?=qnaphw_h(($p['speed'] !== '' ? $p['speed'] : 'no link') . (enclosure_port_slow($p) ? " of {$p['limit']}" : ''))?></td>
+<td><?=qnaphw_h($p['device'] ?: ($p['gone'] ? 'drive gone' : '-'))?></td><td><?=qnaphw_h($b['model'] ?? '')?></td><td><?=qnaphw_h($b ? qnaphw_size($b['size']) : '')?></td><td><?=qnaphw_h($p['rev'] ?: '-')?></td>
 <?php foreach (['hours', 'realloc', 'pending', 'crc'] as $k): ?><td><?=qnaphw_h(isset($sm[$k]) ? number_format($sm[$k], 0, '.', ' ') : '-')?></td><?php endforeach; ?></tr>
 <?php endforeach; ?>
 </tbody></table></div>
