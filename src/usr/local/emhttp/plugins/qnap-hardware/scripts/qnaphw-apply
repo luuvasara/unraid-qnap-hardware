@@ -4,10 +4,11 @@
 CFG=/boot/config/plugins/qnap-hardware/qnap-hardware.cfg
 CRON=/boot/config/plugins/qnap-hardware/qnap-hardware.cron
 HISTORY=$(sed -n 's/^HISTORY="\{0,1\}\([a-z]*\)"\{0,1\}\r\{0,1\}$/\1/p' "$CFG" 2>/dev/null | tail -1)
+rc=0
 if [ "$HISTORY" = no ]; then
-  rm -f "$CRON"
+  rm -f "$CRON" || { echo "qnap-hardware: cannot remove $CRON" >&2; rc=1; }
 else
-  printf '# qnap-hardware: one temperature history sample a minute (HISTORY=yes on the Overview tab)\n* * * * * /usr/local/emhttp/plugins/qnap-hardware/scripts/qnaphw-sample >/dev/null 2>&1\n' >"$CRON"
+  printf '# qnap-hardware: one temperature history sample a minute (HISTORY=yes on the Overview tab)\n* * * * * /usr/local/emhttp/plugins/qnap-hardware/scripts/qnaphw-sample >/dev/null 2>&1\n' >"$CRON" || { rm -f "$CRON"; echo "qnap-hardware: cannot write $CRON" >&2; rc=1; }
 fi
 /usr/local/sbin/update_cron
-exit 0
+exit $rc

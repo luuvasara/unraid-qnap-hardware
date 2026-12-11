@@ -14,5 +14,10 @@ $line = qnaphw_sample_line(qnaphw_view(), time());
 $old = @file($f, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [];
 $old[] = $line;
 $keep = array_slice($old, -QNAPHW_HISTORY_LINES);
-file_put_contents("$f.new", implode("\n", $keep) . "\n");
-rename("$f.new", $f);
+// the old history is replaced only by a complete new one: a full disk or a failed rename leaves it as it was
+$data = implode("\n", $keep) . "\n";
+if (@file_put_contents("$f.new", $data) !== strlen($data) || !@rename("$f.new", $f)) {
+  @unlink("$f.new");
+  fwrite(STDERR, "qnaphw-sample: could not write $f\n");
+  exit(1);
+}
