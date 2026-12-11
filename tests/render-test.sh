@@ -7,6 +7,8 @@ HERE=$(cd "$(dirname "$0")/.." && pwd); NAME=qnap-hardware
 OUT=${OUT:-$HERE/tests/.work/shots}; mkdir -p "$OUT"
 # shellcheck disable=SC1091
 . "$HERE/kit/render/render-lib.sh"
+# shellcheck disable=SC1091
+. "$HERE/tests/checks-lib.sh"
 PLUGIN_ROOT=$HERE "$HERE/kit/render/fetch-webgui.sh" >/dev/null
 W=$HERE/tests/.work/render; rm -rf "$W"; mkdir -p "$W"
 fail=0; ok() { echo "ok   $*"; }; bad() { echo "FAIL $*"; fail=1; }
@@ -29,7 +31,7 @@ for theme in black white gray azure; do
   grep -q 'Cabling not confirmed' "$D" && grep -q 'Drives missing after a cold start' "$D" && grep -q 'Enclosure firmware' "$D" && ok "$theme: Hardware: known issues and firmware" || bad "$theme: issues"
   grep -q 'no way to reach them' "$D" && ok "$theme: Hardware: fans and LEDs said plainly" || bad "$theme: fans text"
   grep -q 'Report unsupported hardware' "$D" && grep -q "$VER" "$D" && grep -q 'QNAP Hardware is by the QNAP Hardware project' "$D" && ok "$theme: Report and About" || bad "$theme: report/about"
-  if grep -E "PHP (Warning|Fatal|Parse|Notice|Deprecated)" "$web.log" | head -5; then bad "$theme: PHP errors"; fi
+  if php_errors "$web.log"; then bad "$theme: PHP errors"; fi
 done
 port=$(cat "$W/port-black"); E=http://127.0.0.1:$port/plugins/$NAME
 [ "$(curl -s -o /dev/null -w '%{http_code}' "$E/include/history.php")" = 405 ] && [ "$(curl -s -o /dev/null -w '%{http_code}' "$E/include/report.php")" = 405 ] && ok "endpoints: GET refused" || bad "GET"
@@ -55,7 +57,7 @@ for theme in black white; do
   tr -d '\n' <"$D" >"$D.flat"
   grep -q '<th scope="row">HDD3</th><td>controller 3 port 2 (ata30)</td><td>6.0 Gbps</td><td>-</td>' "$D.flat" && grep -q '<th scope="row">HDD1</th><td>controller 3 port 4 (ata32)</td><td>6.0 Gbps</td><td>drive gone</td>' "$D.flat" && ! grep -q '<td>6.0 Gbps of ' "$D.flat" && ok "$theme gone: Hardware ports: bays from the cabling, no 'of <unknown>'" || bad "$theme gone: Hardware ports"
   grep -q 'A drive.s SATA link runs below the port.s speed</th><td><i class="fa fa-check' "$D" && ok "$theme gone: slow-link issue not raised" || bad "$theme gone: slow-link issue"
-  if grep -E "PHP (Warning|Fatal|Parse|Notice|Deprecated)" "$web.log" | head -5; then bad "$theme gone: PHP errors"; fi
+  if php_errors "$web.log"; then bad "$theme gone: PHP errors"; fi
 done
 Rg=$(curl -s -d action=collect "http://127.0.0.1:$port/plugins/$NAME/include/report.php")
 php -r '$t = json_decode($argv[1], true)["text"] ?? ""; exit(preg_match("/bay HDD1: gone since 2026-11-23 \\d\\d:\\d\\d \\(ata32\\)/", $t) && strpos($t, "bay HDD3: empty") !== false ? 0 : 1);' "$Rg" && ok "report: gone and empty bays" || bad "report gone: $(head -c 300 <<<"$Rg")"

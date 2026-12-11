@@ -77,6 +77,9 @@ $plant = "sdk serial $serial in /dev/disk/by-id/ata-WDC_WD40EFPX_$serial\nhost n
 $left = array_filter([$serial, 'nas-example', '00:11:22:33:44:55', '10.0.0.7', 'fe80::1ff:fe23:4567:890a', '0a1b2c3d-1111', 'media disk', '0x5000c500a1b2c3d4', 'ZXCV1234'], function ($x) use ($t) { return stripos($t, $x) !== false; });
 $is('anonymiser: nothing planted survives', array_values($left), []);
 $is('anonymiser: the same value, the same placeholder', substr_count($t, '<serial-1>'), 2);
+// an MBR partition id written as PARTUUID=... and bare (blkid, fstab, the kernel's command line) is one value: one placeholder
+[$t2] = qnaphw_anonymise("root=PARTUUID=12345678-01 and by-partuuid/12345678-01 and UUID=3e6be9de-8139-11d1-9106-a43f08d823a6\n", $known);
+$is('anonymiser: PARTUUID= and the bare partition id get the same placeholder', [substr_count($t2, '<partuuid-1>'), substr_count($t2, '<uuid-1>'), strpos($t2, '12345678') === false], [2, 1, true]);
 // SATA serials where a real host has them: no sysfs "serial" attribute (that is NVMe only), the serial in VPD page 0x80
 // and in udev's database. With Unraid's state files out of reach (a drive Unraid does not list, or a report from a tree
 // without them) each serial must still be known. The truth: lsblk.json of the example host the server is built from.
