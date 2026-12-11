@@ -37,7 +37,7 @@ R2=$W/runfail; rm -rf "$R2"; mkdir -p "$R2"; printf '1000000000 1.HDD1=sdn:40\n1
 DRIVEMAP_ROOT=$K QNAPHW_RUN=$R2 timeout 30 php "$P/scripts/qnaphw-sample" >"$R2/out" 2>&1; rc=$?
 [ "$rc" != 0 ] && timeout 10 cmp -s "$R2/history" "$R2/history.keep" && [ ! -e "$R2/history.new" ] && [ ! -L "$R2/history.new" ] && ok "sampler: a write that fails (disk full) keeps the old history, no temp file, exit status $rc" || bad "sampler, failed write: exit $rc, history is now: $(stat -c "%F, %s bytes" "$R2/history"), temp file $(find "$R2" -name history.new | wc -l)"
 R3=$W/runfail2; rm -rf "$R3"; mkdir -p "$R3/history"
-DRIVEMAP_ROOT=$K QNAPHW_RUN=$R3 php "$P/scripts/qnaphw-sample" >"$R3/out" 2>&1; rc=$?
+DRIVEMAP_ROOT=$K QNAPHW_RUN=$R3 timeout 30 php "$P/scripts/qnaphw-sample" >"$R3/out" 2>&1; rc=$?
 [ "$rc" != 0 ] && [ ! -e "$R3/history.new" ] && ok "sampler: a replacement that fails (rename) says so and leaves no temp file" || bad "sampler, failed rename: exit $rc, temp file $(find "$R3" -name history.new | wc -l)"
 # qnaphw-apply when the cron file cannot be written or removed: it says so and exits non-zero (it used to exit 0)
 A2=$W/apply2; rm -rf "$A2"; mkdir -p "$A2/boot/config/plugins/qnap-hardware/qnap-hardware.cron" "$A2/bin";
