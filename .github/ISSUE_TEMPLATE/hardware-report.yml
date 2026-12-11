@@ -26,7 +26,15 @@ body:
     id: body
     attributes:
       label: Hardware report
-      description: Filled in by the plugin. If the report was too long for a link, attach the downloaded qnap-hardware-report-*.txt here instead.
+      description: Filled in by the plugin. If the report was too long for a link, this holds a note instead, and the downloaded file goes in the field below.
       render: text
     validations:
       required: true
+  - type: upload
+    id: report-file
+    attributes:
+      label: Report file
+      description: Only if the report was too long for a link. The downloaded qnap-hardware-report-*.txt.
+    validations:
+      required: false
+      accept: ".txt"

@@ -33,7 +33,7 @@
     var body = rep.text;   // the form's "body" field renders as a code block itself (render: text)
     var u = ISSUE + '?template=hardware-report.yml&title=' + encodeURIComponent(title) + '&body=' + encodeURIComponent(body);
     if (u.length > MAX_URL) {
-      var note = 'The report (' + rep.text.length + ' characters) is too long for a link. It was downloaded as ' + fname() + ': please attach that file here (drag it into this box).';
+      var note = 'The report (' + rep.text.length + ' characters) is too long for a link. It was downloaded as ' + fname() + ': please attach that file in the "Report file" field below.';
       u = ISSUE + '?template=hardware-report.yml&title=' + encodeURIComponent(title) + '&body=' + encodeURIComponent(note);
       download();
       say('orange-text', 'Too long for a link: the form opens with a note, and the report was downloaded to attach.');
