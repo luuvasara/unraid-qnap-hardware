@@ -43,6 +43,13 @@ $iss2 = []; foreach (qnaphw_issues($v2) as $i) $iss2[$i['id']] = [$i['state'], $
 $is('issues: AER errors and a slow SATA link are found', [$iss2['pcie-errors'], $iss2['sata-link-slow']], [['warn', 'QNAP TL-D1600S 1, 0000:05:00.0: 7 correctable'], ['warn', 'QNAP TL-D1600S 1, HDD8: 3.0 Gbps of 6.0 Gbps']]);
 file_put_contents("$K/sys/bus/pci/devices/0000:05:00.0/aer_dev_correctable", "TOTAL_ERR_COR 0\n");
 file_put_contents("$K/sys/class/ata_link/link33/sata_spd", "6.0 Gbps\n");
+// 2026-12-11: cabling confirmed in another plugin (QNAP Expansion keeps its own enclosures.json): the issue row says it is confirmed, by unit
+$C = "$K-cab"; exec('rm -rf ' . escapeshellarg($C)); @mkdir("$C/qnap-expansion", 0755, true); @mkdir("$C/qnap-hardware", 0755, true);
+file_put_contents("$C/qnap-expansion/enclosures.json", json_encode([$v['units'][0]['switch'] => $v['units'][0]['cabling']]));
+$vc = enclosure_view(['cabling_file' => "$C/qnap-hardware/enclosures.json"]); foreach ($vc['units'] as &$x) $x['hw'] = enclosure_hw($x, $x['bays'], $K); unset($x);
+$ic = []; foreach (qnaphw_issues($vc) as $i) $ic[$i['id']] = [$i['state'], $i['status']];
+$is('cabling confirmed in another plugin: the issue is not seen, and the row says the cabling is confirmed', [$vc['units'][0]['confirmed'], $ic['cabling-not-confirmed']], [true, ['ok', 'Not seen on this server: the cabling of QNAP TL-D1600S 1 is confirmed']]);
+$is('other checks keep the plain wording', $ic['pcie-errors'], ['ok', 'Not seen on this server']);
 $fw = qnaphw_firmware($v);
 $is('firmware: enclosure and card not readable, each drive\'s revision', [$fw[0]['value'], $fw[1]['value'], count($fw), $fw[2]['value']], ['not readable', 'not readable', 14, '0001']);
 // 2026-12-11: four drives taken out while the server ran (ports keep a link, as the empty ones do); no port reports its top speed

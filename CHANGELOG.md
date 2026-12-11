@@ -2,6 +2,9 @@
 
 Copied by the build from the <CHANGES> block of qnap-hardware.plg; edit the .plg, not this file.
 
+## 2026.12.11d
+- Hardware, Known issues: the row "Cabling not confirmed" said only "Not seen on this server" when the cabling was confirmed, which read as if the cabling were not confirmed. It now says so outright, by unit (ex. Not seen on this server: the cabling of QNAP TL-D1600S 1 is confirmed). A confirmation made in QNAP Expansion counts here too, as before.
+- After updating, nothing needs restarting.
 ## 2026.12.11c
 - A bay whose drive went away while the server ran (taken out, or it stopped answering) now shows as "drive gone" instead of empty, with the time the kernel let go of it. Overview counts it ("8 in 16 bays; 4 bays lost their drive since the server started") and Health says what to do if it was not on purpose. If you removed the drive, this clears at the next reboot.
 - Hardware: a port that does not report its top speed (most do not) is no longer shown as "6.0 Gbps of unknown", and the known issue "A drive's SATA link runs below the port's speed" is no longer raised for it.

@@ -13,7 +13,7 @@ function qnaphw_issues(?array $view = null): array {
   $v = $view ?? qnaphw_view();
   $out = [];
   foreach (qnaphw_issue_data()['issues'] as $i) {
-    $hits = [];
+    $hits = []; $confirmed = [];
     foreach ($v['units'] as $u) {
       $n = "{$u['name']} {$u['unit']}";
       switch ($i['check'] ?? '') {
@@ -30,12 +30,13 @@ function qnaphw_issues(?array $view = null): array {
           break;
         case 'cabling':
           if ($u['cabling'] && $u['ports_known'] && !$u['confirmed']) $hits[] = $n;
+          elseif ($u['cabling'] && $u['ports_known']) $confirmed[] = $n;   // here or in another plugin (kit enclosure_cabling)
           break;
       }
     }
     $check = ($i['check'] ?? 'info') !== 'info';
     $state = !$check ? 'info' : ($hits ? 'warn' : 'ok');
-    $status = !$check ? 'Information' : ($hits ? implode('; ', $hits) : ($v['units'] ? 'Not seen on this server' : 'No enclosure to check'));
+    $status = !$check ? 'Information' : ($hits ? implode('; ', $hits) : ($v['units'] ? 'Not seen on this server' . ($confirmed ? ': the cabling of ' . implode(', ', $confirmed) . ' is confirmed' : '') : 'No enclosure to check'));
     $out[] = ['id' => (string)$i['id'], 'title' => (string)$i['title'], 'state' => $state, 'status' => $status, 'text' => (string)$i['text'], 'source' => (string)($i['source'] ?? '')];
   }
   return $out;
