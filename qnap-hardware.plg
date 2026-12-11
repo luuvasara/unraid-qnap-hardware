@@ -2,12 +2,12 @@
 <!DOCTYPE PLUGIN [
   <!ENTITY name    "qnap-hardware">
   <!ENTITY author  "QNAP Hardware project">
-  <!ENTITY version "2026.12.11a">
+  <!ENTITY version "2026.12.11b">
   <!ENTITY gitURL  "https://raw.githubusercontent.com/luuvasara/unraid-qnap-hardware/main">
   <!ENTITY pluginURL "&gitURL;/qnap-hardware.plg">
   <!ENTITY pkg     "qnap-hardware-&version;-x86_64-1.txz">
   <!ENTITY pkgURL  "&gitURL;/packages/&pkg;">
-  <!ENTITY md5     "b78ac5885f11d010023d8b6a2efaa8ea">
+  <!ENTITY md5     "9979ecb4a27b19e895df8e0e65aaa9a5">
 ]>
 <!-- QNAP Hardware: the overview, history, inventory and report of a QNAP TL-D1600S JBOD enclosure. The enclosure geometry is a
      profile of the plugin kit; the pages read sysfs and Unraid's own state. One cron line (a history sample a minute, RAM only)
@@ -15,6 +15,10 @@
 <PLUGIN name="&name;" author="&author;" version="&version;" min="6.12.0" launch="Utilities/QnapHW" icon="qnap-hardware.png" pluginURL="&pluginURL;" support="https://github.com/luuvasara/unraid-qnap-hardware/issues">
 
 <CHANGES>
+###2026.12.11b
+- Report: when the collector fails or hits its 90 s time limit, the report now says so ("### collector incomplete: ...") instead of looking complete; before, its exit status was never read.
+- After updating, nothing needs restarting.
+
 ###2026.12.11a
 - The plugin file names its issue tracker (support=), so the Plugins page can link to it.
 - The package carries its description: installing it now shows what the plugin is for under "PACKAGE DESCRIPTION:" instead of an empty heading.
