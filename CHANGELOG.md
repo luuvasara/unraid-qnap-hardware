@@ -2,10 +2,13 @@
 
 Copied by the build from the <CHANGES> block of qnap-hardware.plg; edit the .plg, not this file.
 
+## 2026.12.11f
+- Overview, Apply: if the cron entry for the history cannot be written or removed, the progress window now says so (in 2026.12.11e the reason went only to the error output, which the progress window does not show).
+- After updating, nothing needs restarting.
 ## 2026.12.11e
 - History: after you pick another time range, a slower answer to the earlier choice can no longer replace the graph (it showed the old range under the new choice, or an old error over a good graph).
 - History: when the sample file cannot be written (disk full), the samples already kept stay as they were; before, the file was replaced by a cut-off copy and the earlier samples were lost.
-- Overview, Apply: if the cron entry for the history cannot be written or removed, the progress window now says so.
+- Overview, Apply: if the cron entry for the history cannot be written or removed, the script behind Apply now ends with an error status (before, it reported success). The progress window shows the reason from 2026.12.11f on.
 - Report: a report too long for a link now opens the issue form with a "Report file" field for the downloaded file (the report box of the form cannot take attachments).
 - Report: a drive whose id ends in its WWN (model_serial_3...) now has its real serial hidden too, not only the WWN; a drive id the plugin cannot split is hidden whole.
 - Report: a partition id printed as PARTUUID=... and the same id printed bare now get the same placeholder.

@@ -1,14 +1,17 @@
 #!/bin/bash
 # qnaphw-apply - run by Unraid's /update.php after the Overview tab's settings are saved, and by the post-install.
 # Writes or removes the history sampler's cron file on the flash drive, then lets Unraid rebuild its crontab. Nothing else.
+# A failure is printed on stdout, because update.php shows only a #command's stdout in the progress window (it reads it with
+# popen(..., 'r'); stderr and the exit status never reach the page), and on stderr too when that is somewhere else.
 CFG=/boot/config/plugins/qnap-hardware/qnap-hardware.cfg
 CRON=/boot/config/plugins/qnap-hardware/qnap-hardware.cron
 HISTORY=$(sed -n 's/^HISTORY="\{0,1\}\([a-z]*\)"\{0,1\}\r\{0,1\}$/\1/p' "$CFG" 2>/dev/null | tail -1)
 rc=0
+fail() { echo "$1"; [ /dev/stdout -ef /dev/stderr ] || echo "$1" >&2; rc=1; }
 if [ "$HISTORY" = no ]; then
-  rm -f "$CRON" || { echo "qnap-hardware: cannot remove $CRON" >&2; rc=1; }
+  rm -f "$CRON" || fail "qnap-hardware: cannot remove $CRON"
 else
-  printf '# qnap-hardware: one temperature history sample a minute (HISTORY=yes on the Overview tab)\n* * * * * /usr/local/emhttp/plugins/qnap-hardware/scripts/qnaphw-sample >/dev/null 2>&1\n' >"$CRON" || { rm -f "$CRON"; echo "qnap-hardware: cannot write $CRON" >&2; rc=1; }
+  printf '# qnap-hardware: one temperature history sample a minute (HISTORY=yes on the Overview tab)\n* * * * * /usr/local/emhttp/plugins/qnap-hardware/scripts/qnaphw-sample >/dev/null 2>&1\n' >"$CRON" || { rm -f "$CRON"; fail "qnap-hardware: cannot write $CRON"; }
 fi
 /usr/local/sbin/update_cron
 exit $rc

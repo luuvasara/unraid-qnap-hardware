@@ -2,12 +2,12 @@
 <!DOCTYPE PLUGIN [
   <!ENTITY name    "qnap-hardware">
   <!ENTITY author  "QNAP Hardware project">
-  <!ENTITY version "2026.12.11e">
+  <!ENTITY version "2026.12.11f">
   <!ENTITY gitURL  "https://raw.githubusercontent.com/luuvasara/unraid-qnap-hardware/main">
   <!ENTITY pluginURL "&gitURL;/qnap-hardware.plg">
   <!ENTITY pkg     "qnap-hardware-&version;-x86_64-1.txz">
   <!ENTITY pkgURL  "&gitURL;/packages/&pkg;">
-  <!ENTITY md5     "f171b4498f1f23d4fad1e79e9329deb8">
+  <!ENTITY md5     "c62fad3501a39696f6c2f5a882fb20bd">
 ]>
 <!-- QNAP Hardware: the overview, history, inventory and report of a QNAP TL-D1600S JBOD enclosure. The enclosure geometry is a
      profile of the plugin kit; the pages read sysfs and Unraid's own state. One cron line (a history sample a minute, RAM only)
@@ -15,10 +15,13 @@
 <PLUGIN name="&name;" author="&author;" version="&version;" min="6.12.0" launch="Utilities/QnapHW" icon="qnap-hardware.png" pluginURL="&pluginURL;" support="https://github.com/luuvasara/unraid-qnap-hardware/issues">
 
 <CHANGES>
+###2026.12.11f
+- Overview, Apply: if the cron entry for the history cannot be written or removed, the progress window now says so (in 2026.12.11e the reason went only to the error output, which the progress window does not show).
+- After updating, nothing needs restarting.
 ###2026.12.11e
 - History: after you pick another time range, a slower answer to the earlier choice can no longer replace the graph (it showed the old range under the new choice, or an old error over a good graph).
 - History: when the sample file cannot be written (disk full), the samples already kept stay as they were; before, the file was replaced by a cut-off copy and the earlier samples were lost.
-- Overview, Apply: if the cron entry for the history cannot be written or removed, the progress window now says so.
+- Overview, Apply: if the cron entry for the history cannot be written or removed, the script behind Apply now ends with an error status (before, it reported success). The progress window shows the reason from 2026.12.11f on.
 - Report: a report too long for a link now opens the issue form with a "Report file" field for the downloaded file (the report box of the form cannot take attachments).
 - Report: a drive whose id ends in its WWN (model_serial_3...) now has its real serial hidden too, not only the WWN; a drive id the plugin cannot split is hidden whole.
 - Report: a partition id printed as PARTUUID=... and the same id printed bare now get the same placeholder.

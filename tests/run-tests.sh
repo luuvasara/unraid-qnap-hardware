@@ -43,10 +43,12 @@ DRIVEMAP_ROOT=$K QNAPHW_RUN=$R3 timeout 30 php "$P/scripts/qnaphw-sample" >"$R3/
 A2=$W/apply2; rm -rf "$A2"; mkdir -p "$A2/boot/config/plugins/qnap-hardware/qnap-hardware.cron" "$A2/bin";
 printf '#!/bin/bash\necho called >>%q\n' "$A2/update_cron.log" >"$A2/bin/update_cron"; chmod 755 "$A2/bin/update_cron"
 sed -e "s#/boot/config#$A2/boot/config#g" -e "s#/usr/local/sbin/update_cron#$A2/bin/update_cron#" "$P/scripts/qnaphw-apply" >"$A2/apply"
-echo 'HISTORY="yes"' >"$A2/boot/config/plugins/qnap-hardware/qnap-hardware.cfg"; out=$(bash "$A2/apply" 2>&1); rc=$?
-[ "$rc" != 0 ] && grep -q 'cannot write' <<<"$out" && ok "apply: a cron file that cannot be written is reported, exit status $rc" || bad "apply, write failure: exit $rc, output: $out"
-touch "$A2/boot/config/plugins/qnap-hardware/qnap-hardware.cron/x"; echo 'HISTORY="no"' >"$A2/boot/config/plugins/qnap-hardware/qnap-hardware.cfg"; out=$(bash "$A2/apply" 2>&1); rc=$?
-[ "$rc" != 0 ] && grep -q 'cannot remove' <<<"$out" && ok "apply: a cron file that cannot be removed is reported, exit status $rc" || bad "apply, remove failure: exit $rc, output: $out"
+# the reason goes to stdout, the only stream Unraid's progress window shows (update.php reads a #command with popen 'r')
+echo 'HISTORY="yes"' >"$A2/boot/config/plugins/qnap-hardware/qnap-hardware.cfg"; out=$(bash "$A2/apply" 2>"$A2/err"); rc=$?
+[ "$rc" != 0 ] && grep -q 'qnap-hardware: cannot write' <<<"$out" && grep -q 'qnap-hardware: cannot write' "$A2/err" && ok "apply: a cron file that cannot be written is reported on stdout (progress window) and stderr, exit status $rc" || bad "apply, write failure: exit $rc, stdout: $out, stderr: $(cat "$A2/err")"
+touch "$A2/boot/config/plugins/qnap-hardware/qnap-hardware.cron/x"; echo 'HISTORY="no"' >"$A2/boot/config/plugins/qnap-hardware/qnap-hardware.cfg"; out=$(bash "$A2/apply" 2>"$A2/err"); rc=$?
+[ "$rc" != 0 ] && grep -q 'qnap-hardware: cannot remove' <<<"$out" && grep -q 'qnap-hardware: cannot remove' "$A2/err" && ok "apply: a cron file that cannot be removed is reported on stdout (progress window) and stderr, exit status $rc" || bad "apply, remove failure: exit $rc, stdout: $out, stderr: $(cat "$A2/err")"
+out=$(bash "$A2/apply" 2>&1); [ "$(grep -c 'qnap-hardware: cannot remove' <<<"$out")" = 1 ] && ok "apply: on a terminal or one log, the reason is printed once" || bad "apply, one stream: $out"
 for f in "$P"/scripts/*; do case $(head -1 "$f") in *php*) php -l "$f" >/dev/null ;; *) bash -n "$f" ;; esac || bad "syntax $f"; done
 command -v shellcheck >/dev/null && { shellcheck -S warning "$P/scripts/qnaphw-report" "$P/scripts/qnaphw-apply" "$T/mkserver.sh" "$T/run-tests.sh" "$T/checks-lib.sh" "$T/checks-test.sh" "$T/issue-form-test.sh" && ok "shellcheck" || bad "shellcheck"; }
 if out=$(node "$T/charts-test.js" 2>&1); then ok "history page: $(grep -c '^ok' <<<"$out") checks of answers to replaced requests"; else bad "history page:"; grep -v '^ok' <<<"$out"; fi
