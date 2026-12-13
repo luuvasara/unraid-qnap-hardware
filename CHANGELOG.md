@@ -2,6 +2,9 @@
 
 Copied by the build from the <CHANGES> block of qnap-hardware.plg; edit the .plg, not this file.
 
+## 2026.12.13a
+- The same plugin as 2026.12.11f. This version publishes 2026.12.11a to 2026.12.11f (below) in one update; they were not released on their own.
+- After updating, nothing needs restarting.
 ## 2026.12.11f
 - Overview, Apply: if the cron entry for the history cannot be written or removed, the progress window now says so (in 2026.12.11e the reason went only to the error output, which the progress window does not show).
 - After updating, nothing needs restarting.
