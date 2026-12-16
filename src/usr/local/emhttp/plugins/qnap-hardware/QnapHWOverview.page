@@ -56,7 +56,7 @@ $qsmart = ['healthy' => 'fa-thumbs-o-up green-text', 'error' => 'fa-thumbs-o-dow
 <fieldset><legend>Settings</legend>
 <div class="qhw-field"><label for="qhw-set-badges">Bay labels on the Main page</label>
 <select id="qhw-set-badges" name="MAIN_BADGES" aria-describedby="qhw-badges-help"><option value="yes"<?=$qc['MAIN_BADGES'] === 'yes' ? ' selected' : ''?>>Yes</option><option value="no"<?=$qc['MAIN_BADGES'] === 'no' ? ' selected' : ''?>>No</option></select></div>
-<p class="qhw-p" id="qhw-badges-help">Shows the bay after each drive's name on the Main page, ex. "HDD3", so a drive in the list is found in the enclosure. Visual only; reload the Main page after Apply.</p>
+<p class="qhw-p" id="qhw-badges-help">Shows the bay after each drive's name on the Main page, ex. "Q-HDD3" (Q for QNAP; its tooltip names the bay, the enclosure and this plugin), so a drive in the list is found in the enclosure. A drive outside the enclosure has none. Visual only; reload the Main page after Apply.</p>
 <div class="qhw-field"><label for="qhw-set-history">Temperature history</label>
 <select id="qhw-set-history" name="HISTORY" aria-describedby="qhw-history-help"><option value="yes"<?=$qc['HISTORY'] === 'yes' ? ' selected' : ''?>>Yes</option><option value="no"<?=$qc['HISTORY'] === 'no' ? ' selected' : ''?>>No</option></select></div>
 <p class="qhw-p" id="qhw-history-help">Once a minute, notes the temperature Unraid last read of each drive in a bay, for the History tab (ex. No, if you do not need the graphs: nothing then runs in the background). Kept in RAM for 24 hours; no drive is woken.</p>

@@ -2,6 +2,12 @@
 
 Copied by the build from the <CHANGES> block of qnap-hardware.plg; edit the .plg, not this file.
 
+## 2026.12.16a
+- Main page: the bay label after a drive's name reads "Q-HDD4" instead of "HDD4" (Q for QNAP), so it is not taken for a name Unraid gave the drive. A drive outside the enclosure, ex. on the server's own SATA ports, has no label.
+- Main page: the label's tooltip says what it is and where it comes from: "Bay HDD4 of QNAP TL-D1600S 1" and "Shown by the QNAP Hardware plugin" (it was "QNAP TL-D1600S 1, HDD4"), plus a line when the cabling is not confirmed. A screen reader is given the same text in place of the label.
+- Drive map (shared plugin kit): two drives that Unraid lists under one id, and an NVMe drive that reports its id twice, each keep an identity of their own; a SMART report without health data shows as unknown, not healthy.
+- Bay map: with a controller of the enclosure's card off the bus, no bay is shown as confirmed and the label says why; a text with a byte that is not UTF-8 no longer empties a tray's label.
+- After updating, reload the Main page; nothing needs restarting.
 ## 2026.12.13a
 - The same plugin as 2026.12.11f. This version publishes 2026.12.11a to 2026.12.11f (below) in one update; they were not released on their own.
 - After updating, nothing needs restarting.
