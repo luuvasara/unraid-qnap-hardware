@@ -4,11 +4,12 @@
  * describes a device (nchan/device_list device_desc(): "<id> - <size> (sdX)"), or has a text piece of its own that does
  * (Unassigned Devices rows). The tables are redrawn every few seconds, so a
  * MutationObserver puts the labels back before the next paint. If the request fails or nothing matches, nothing is added.
- * The label says what it is and where it comes from: its tooltip (title) is "Bay HDD3 of QNAP TL-D1600S 1", a line for a bay
- * whose cabling is not confirmed, and "Shown by the <plugin> plugin" (data-plugin of the script tag, the plugin's TITLE), so
- * a reader who did not install it knows whose label it is. A screen reader is given the same text in place of "HDD3" (a
- * visually hidden copy; the visible text is aria-hidden), since a title on a plain span is at most a description that
- * screen readers do not read in the flow of the table. No tab stop is added: a title tooltip does not open on focus anyway.
+ * The label says what it is and where it comes from: its tooltip (title; on Unraid's pages drawn by tooltipster, see TIP)
+ * is "Bay HDD3 of QNAP TL-D1600S 1", a line for a bay whose cabling is not confirmed, and "Shown by the <plugin> plugin"
+ * (data-plugin of the script tag, the plugin's TITLE), so a reader who did not install it knows whose label it is.
+ * A screen reader is given the same text in place of "HDD3" (a visually hidden copy; the visible text is aria-hidden),
+ * since a title on a plain span is at most a description that screen readers do not read in the flow of the table.
+ * No tab stop is added: a title tooltip does not open on focus, and neither does tooltipster with these options.
  * When two plugins carry this script, the first one to load does the work. */
 (function (window, document) {
   'use strict';
@@ -30,10 +31,31 @@
   /* the lines of a label's tooltip: what it is, a bay whose place is not confirmed (the note in brackets at the end of the
    * label, ex. "QNAP TL-D1600S 1, HDD3 (cabling not confirmed)"), and which plugin shows it */
   function what(b) {
-    var l = ['Bay ' + b.bay + (b.unit ? ' of ' + b.unit : '')], n = /\(([^()]+)\)\s*$/.exec(String(b.label || ''));
+    /* a profile's bay may already be called "Bay 3" (Asustor AS6706T): no second "Bay" */
+    var l = [(/^bay\b/i.test(b.bay) ? b.bay : 'Bay ' + b.bay) + (b.unit ? ' of ' + b.unit : '')], n = /\(([^()]+)\)\s*$/.exec(String(b.label || ''));
     if (b.confirmed === false || n) l.push(n ? n[1].charAt(0).toUpperCase() + n[1].slice(1) : 'Not confirmed');
     if (plugin) l.push('Shown by the ' + plugin + ' plugin');
     return l;
+  }
+  /* The tooltip shows wherever the pointer is on the label. Firefox shows a title tooltip once per hover: a move of more than
+   * 7 px hides it until the pointer leaves the element (toolkit/components/browser/nsWebBrowser.cpp, kTooltipMouseMoveTolerance,
+   * mTooltipShownOnce). So the label gets Unraid's own tooltipster (4.2.8, in webGui/javascript/dynamix.js on every page) with
+   * the options Unraid gives it (dynamix ArrayOperation.page .tooltip_diskio, Unassigned Devices .tooltip): open on
+   * mouseenter, close on mouseleave. tooltipster takes the title as its content and removes it, so no second, native tooltip.
+   * The lines are drawn as text nodes with a <br> between them: nothing of the title is read as HTML. Without jQuery or
+   * tooltipster the title stays. A label the table redraw put back is a new element and is bound again in apply();
+   * tooltipster destroys the instance of a removed one by itself (selfDestruction). */
+  var TIP = { delay: 100, trigger: 'custom', triggerOpen: { mouseenter: true },
+    triggerClose: { click: false, scroll: true, mouseleave: true },
+    functionFormat: function (i, h, c) {
+      var o = [], t = String(c == null ? '' : c).split('\n');
+      for (var k = 0; k < t.length; k++) { if (k) o.push(document.createElement('br')); o.push(document.createTextNode(t[k])); }
+      return o;
+    } };
+  function tip(s) {
+    var $ = window.jQuery, t = s.title;
+    if (!$ || !$.fn || typeof $.fn.tooltipster !== 'function') return;
+    try { $(s).tooltipster(TIP); } catch (e) { if (!s.getAttribute('title')) s.title = t; /* the native tooltip, as without it */ }
   }
   function apply() {
     if (!map) return;
@@ -57,6 +79,7 @@
         s.appendChild(v); s.appendChild(h);
         var host = tr.cells && tr.cells[0] && tr.cells[0] !== td ? tr.cells[0] : td;
         host.appendChild(s);
+        tip(s);
       }
     } catch (e) { /* the Main page changed shape: add nothing */ }
   }
