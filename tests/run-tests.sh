@@ -14,6 +14,8 @@ P=$HERE/src/usr/local/emhttp/plugins/qnap-hardware
 rm -rf "$P/kit"; mkdir -p "$P/kit/enclosures"; cp "$HERE"/kit/runtime/drivemap/*.php "$P/kit/"; cp "$HERE"/kit/runtime/drivemap/enclosures/*.json "$P/kit/enclosures/"
 trap 'rm -rf "$P/kit"' EXIT
 out=$(php "$T/hw-test.php" "$K" 2>&1) && ok "logic: $(grep -c '^ok' <<<"$out") checks" || { bad "logic:"; grep -v '^ok' <<<"$out"; }
+mkdir -p "$W/status"; out=$(php "$T/status-test.php" "$W/status" 2>&1) && ok "Status checks: $(grep -c '^ok' <<<"$out") checks" || { bad "Status checks:"; grep -v '^ok' <<<"$out"; }
+out=$(bash "$T/takeover-test.sh" 2>&1) && ok "take-over of QNAP Expansion: $(grep -c '^ok' <<<"$out") checks" || { bad "take-over of QNAP Expansion:"; grep -v '^ok' <<<"$out"; }
 # the report says when its collector failed or timed out
 if out=$(bash "$T/report-status-test.sh" 2>&1); then ok "report: collector exit status, $(grep -c '^ok' <<<"$out") checks"; else bad "report collector exit status:"; grep -v '^ok' <<<"$out"; fi
 # the collector reads only what it is pointed at; its output anonymised has no serial of the fixture
@@ -50,7 +52,7 @@ touch "$A2/boot/config/plugins/qnap-hardware/qnap-hardware.cron/x"; echo 'HISTOR
 [ "$rc" != 0 ] && grep -q 'qnap-hardware: cannot remove' <<<"$out" && grep -q 'qnap-hardware: cannot remove' "$A2/err" && ok "apply: a cron file that cannot be removed is reported on stdout (progress window) and stderr, exit status $rc" || bad "apply, remove failure: exit $rc, stdout: $out, stderr: $(cat "$A2/err")"
 out=$(bash "$A2/apply" 2>&1); [ "$(grep -c 'qnap-hardware: cannot remove' <<<"$out")" = 1 ] && ok "apply: on a terminal or one log, the reason is printed once" || bad "apply, one stream: $out"
 for f in "$P"/scripts/*; do case $(head -1 "$f") in *php*) php -l "$f" >/dev/null ;; *) bash -n "$f" ;; esac || bad "syntax $f"; done
-command -v shellcheck >/dev/null && { shellcheck -S warning "$P/scripts/qnaphw-report" "$P/scripts/qnaphw-apply" "$T/mkserver.sh" "$T/run-tests.sh" "$T/checks-lib.sh" "$T/checks-test.sh" "$T/issue-form-test.sh" && ok "shellcheck" || bad "shellcheck"; }
+command -v shellcheck >/dev/null && { shellcheck -S warning "$P/scripts/qnaphw-report" "$P/scripts/qnaphw-apply" "$T/mkserver.sh" "$T/run-tests.sh" "$T/checks-lib.sh" "$T/checks-test.sh" "$T/issue-form-test.sh" "$T/takeover-test.sh" "$P/scripts/qnaphw-takeover" && ok "shellcheck" || bad "shellcheck"; }
 if out=$(node "$T/charts-test.js" 2>&1); then ok "history page: $(grep -c '^ok' <<<"$out") checks of answers to replaced requests"; else bad "history page:"; grep -v '^ok' <<<"$out"; fi
 if out=$(bash "$T/issue-form-test.sh" 2>&1); then ok "issue form: $(grep -c '^ok' <<<"$out") checks"; else bad "issue form:"; grep -v '^ok' <<<"$out"; fi
 if out=$(bash "$T/checks-test.sh" 2>&1); then ok "test checks: $(grep -c '^ok' <<<"$out") checks"; else bad "test checks:"; grep -v '^ok' <<<"$out"; fi

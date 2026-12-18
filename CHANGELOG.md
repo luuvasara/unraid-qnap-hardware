@@ -2,6 +2,13 @@
 
 Copied by the build from the <CHANGES> block of qnap-hardware.plg; edit the .plg, not this file.
 
+## 2026.12.18a
+- QNAP Expansion is now part of QNAP Hardware: one plugin shows everything the server can see of the enclosure.
+- Overview: Locate in the bay map reads a drive for 20 seconds so its activity light flashes; it only reads, and asks first when the drive is in standby. Under the bay map, confirm the cabling (which controller of the card feeds which group of bays).
+- Hardware: a Status section at the top checks the card (found, PCI ids and subsystem), its ahci driver, its PCIe links and error counters, the drives' SATA links and the cabling, with one verdict.
+- Installing this version on a server with QNAP Expansion: the cabling confirmed there is copied into this plugin's settings once (a unit already set here keeps its setting), and QNAP Expansion is removed with Unraid's own plugin remove. Its settings folder stays on the flash.
+- The plugin's author shows as luuvasara.
+- After updating, reload the Overview page; nothing needs restarting.
 ## 2026.12.16b
 - Main page: the bay label's tooltip shows at every pointer position in Firefox; before, moving the pointer inside the label hid it.
 - After updating, reload the Main page; nothing needs restarting.

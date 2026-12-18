@@ -4,15 +4,18 @@ Tag="microchip"
 Markdown="false"
 ---
 <?php
-/* Hardware: the inventory of each enclosure (card, PCIe links and error counters, controllers and SATA ports, drives with
- * firmware and SMART counters as Unraid last read them), known issues and firmware. READ-ONLY: sysfs and Unraid's files. */
+/* Hardware: the Status checks (is the card there and working), then the inventory of each enclosure (card, PCIe links and
+ * error counters, controllers and SATA ports, drives with firmware and SMART counters as Unraid last read them), known issues
+ * and firmware. The checks come first because they judge the same facts the tables below list. READ-ONLY: sysfs and Unraid's files. */
 require_once "$docroot/plugins/qnap-hardware/include/issues.php";
+require_once "$docroot/plugins/qnap-hardware/include/status.php";
 qnaphw_head();
 $hv = qnaphw_view();
 $hicon = ['ok' => 'fa-check green-text', 'warn' => 'fa-warning orange-text', 'info' => 'fa-info-circle'];
 $huv = @parse_ini_file(qnaphw_root() . '/etc/unraid-version') ?: [];
 ?>
 <div class="qhw">
+<?=qnaphw_status_html(qnaphw_status($hv))?>
 <div class="title"><span class="left"><i class="fa fa-server title"></i>Server</span></div>
 <dl class="qhw-facts">
   <dt>Unraid</dt><dd><?=qnaphw_h($huv['version'] ?? 'unknown')?></dd>
@@ -65,5 +68,10 @@ $huv = @parse_ini_file(qnaphw_root() . '/etc/unraid-version') ?: [];
 </tbody></table></div>
 
 <div class="title"><span class="left"><i class="fa fa-ban title"></i>Fans and LEDs</span></div>
-<p class="qhw-p">This plugin does not control the enclosure's fans or LEDs, because the server has no way to reach them. The enclosure runs its fans itself, from the fan switch at the back (Auto follows its own temperature; High, Medium and Low are fixed), and drives its status and drive lights itself. The card shows no SES device and no USB link, and its controllers offer no enclosure management, so there is nothing a fan curve or an LED setting could be sent to. To find a drive, use Locate in QNAP Expansion: it flashes the drive's activity light by reading it.</p>
+<p class="qhw-p">This plugin does not control the enclosure's fans or LEDs, because the server has no way to reach them. The enclosure runs its fans itself, from the fan switch at the back (Auto follows its own temperature; High, Medium and Low are fixed), and drives its status and drive lights itself. The card shows no SES device and no USB link, and its controllers offer no enclosure management, so there is nothing a fan curve or an LED setting could be sent to. To find a drive, use Locate on the Overview tab: it flashes the drive's activity light by reading it.</p>
+<?php foreach ($hv['units'] as $u): if (!$u['notes']) continue; ?>
+<details class="qhw-notes"><summary><?=qnaphw_h("What the server can see of {$u['name']} {$u['unit']}")?></summary><ul>
+<?php foreach ($u['notes'] as $qhw_note): ?><li><?=qnaphw_h($qhw_note)?></li><?php endforeach; ?>
+</ul></details>
+<?php endforeach; ?>
 </div>

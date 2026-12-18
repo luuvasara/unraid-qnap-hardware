@@ -9,14 +9,15 @@
   <MinVer>6.12.0</MinVer>
   <License>GPL-2.0</License>
   <ReadMe>https://github.com/luuvasara/unraid-qnap-hardware#readme</ReadMe>
-  <ExtraSearchTerms>qnap tl-d1600s qxp jbod enclosure bay temperature history</ExtraSearchTerms>
-  <Overview>A live overview of the QNAP TL-D1600S JBOD enclosure under Unraid.
+  <ExtraSearchTerms>qnap tl-d1600s qxp qxp-1600es jbod enclosure bay locate cabling asm1164 temperature history qnap-expansion</ExtraSearchTerms>
+  <Overview>Everything the server can see of the QNAP TL-D1600S JBOD enclosure under Unraid.
 
 - A front view with each drive in its bay, its slot, temperature and state; no drive is woken.
+- Locate: flashes a drive's activity light by reading it, to find it in its bay; confirm the cabling once.
 - Bay labels on the Main page.
 - Drive temperature history per bay.
-- A hardware inventory with known issues and firmware.
+- Checks of the QXP card (driver, PCIe links, error counters, SATA links), a hardware inventory with known issues and firmware.
 - A Report tab that anonymises what your unit looks like, for support of other models.
 
-For the card checks, Locate and the cabling check, install the companion plugin, QNAP Expansion.</Overview>
+QNAP Expansion is part of this plugin: installing it takes over QNAP Expansion's confirmed cabling and removes QNAP Expansion.</Overview>
 </Plugin>

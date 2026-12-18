@@ -15,7 +15,7 @@ HERE=${PLUGIN_ROOT:-$(cd "$KIT/.." && pwd)}
 : "${PURPOSE:?plugin.conf: PURPOSE, the one-line purpose installpkg shows (ex. PURPOSE=\"QNAP TL-D1600S enclosure support\")}"
 EXEC=${EXEC:-}; SUPPORT=${SUPPORT:-$REPO/issues}; MENU_EXTRA=${MENU_EXTRA:-}
 DRIVEMAP=${DRIVEMAP:-no}; DRIVEMAP_ORDER=${DRIVEMAP_ORDER:-}; ENCLOSURES=${ENCLOSURES:-no}; ENCLOSURES_ORDER=${ENCLOSURES_ORDER:-}; ENCLOSURE_BADGES=${ENCLOSURE_BADGES:-no}; ENCLOSURE_BADGE_PREFIX=${ENCLOSURE_BADGE_PREFIX:-}
-AUTHOR=${AUTHOR:-$TITLE project}
+AUTHOR=${AUTHOR:-the $TITLE project}
 MORE=${MORE:-https://github.com/search?q=owner%3Aluuvasara+unraid&type=repositories}
 MORE_LABEL=${MORE_LABEL:-our Unraid plugins on GitHub}
 # plugin.conf values land in sed replacements and from there in pages, in PHP strings and in a shell string: one line each,

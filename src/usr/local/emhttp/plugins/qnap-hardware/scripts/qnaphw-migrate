@@ -1,0 +1,53 @@
+#!/usr/bin/php -q
+<?php
+/* qnaphw-migrate - run by the install (scripts/qnaphw-takeover): QNAP Expansion became part of this plugin on 2026-12-18, so
+ * the cabling confirmed there is copied once into this plugin's own file. Its only setting is that file (it wrote no .cfg:
+ * the Main page labels were off in its build), the same format as ours: {"<switch address>": groups | {groups, ports, confirmed}}.
+ *   /boot/config/plugins/qnap-expansion/enclosures.json   read, never changed or deleted (QNAP Expansion's remove keeps it)
+ *   /boot/config/plugins/qnap-hardware/enclosures.json    a unit already set here keeps its setting; the others are added
+ *   /boot/config/plugins/qnap-hardware/migrated-from-qnap-expansion   written when done: the copy runs once
+ * Writes under the kit's lock for the cabling file ("<file>.lock"), through a temporary file and a rename, so a save from the
+ * Overview tab at the same moment is neither lost nor half-written. Exit 0: done or nothing to do; 1: not done, the reason on
+ * stdout (the install shows it and goes on). DRIVEMAP_ROOT=<dir> works on a captured tree (tests). */
+require_once dirname(__DIR__) . '/include/qnaphw.php';
+
+$cfg = qnaphw_cfgdir();
+$src = qnaphw_root() . '/boot/config/plugins/qnap-expansion/enclosures.json';
+$dst = "$cfg/enclosures.json";
+$mark = "$cfg/migrated-from-qnap-expansion";
+$say = function (string $t) { echo "qnap-hardware: $t\n"; };
+
+if (file_exists($mark)) exit(0);
+if (!file_exists($src)) exit(0);                       // nothing confirmed in QNAP Expansion: nothing to take over
+$raw = @file_get_contents($src);
+$in = $raw === false ? null : json_decode($raw, true);
+if (!is_array($in)) { $say("the cabling confirmed in QNAP Expansion ($src) cannot be read, so it was not taken over. The file is left as it is."); exit(1); }
+$take = [];
+foreach ($in as $sw => $c) if (is_string($sw) && preg_match('/^[0-9a-f]{4}:[0-9a-f]{2}:[0-9a-f]{2}\.[0-7]$/', $sw) && is_array($c)) $take[$sw] = $c;
+$skipped = count($in) - count($take);
+
+$lock = DriveEnclosures::lockCabling($dst);
+if ($lock === null) { $say("the cabling confirmed in QNAP Expansion was not taken over now: $dst is being saved by something else. It is tried again at the next install or boot."); exit(1); }
+$err = ''; $added = [];
+try {
+  $own = [];
+  if (file_exists($dst)) {
+    $j = json_decode((string)@file_get_contents($dst), true);
+    if (is_array($j)) $own = $j; else $err = "$dst cannot be read, so the cabling confirmed in QNAP Expansion was not added to it. Neither file was changed.";
+  }
+  $added = $err === '' ? array_diff_key($take, $own) : [];
+  if ($added) {
+    $json = json_encode($own + $added, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
+    $tmp = "$dst." . getmypid() . '.new';   // one per writer, as the kit's save does
+    if ($json === false) $err = 'the cabling could not be written (' . json_last_error_msg() . '). Nothing was changed.';
+    elseif (@file_put_contents($tmp, "$json\n") !== strlen("$json\n") || !@rename($tmp, $dst)) { @unlink($tmp); $err = "$dst could not be written (flash full or read-only?). Nothing was changed."; }
+  }
+} finally {
+  DriveEnclosures::unlockCabling($lock);   // in finally, and no exit() inside the try: exit() would skip it
+}
+if ($err !== '') { $say($err); exit(1); }
+$kept = count($take) - count($added);
+$note = date('Y-m-d H:i') . " from $src: " . count($added) . ' unit(s) added, ' . $kept . ' already set here and kept' . ($skipped ? ", $skipped entry(ies) not a unit and skipped" : '') . "\n";
+if (@file_put_contents($mark, $note) !== strlen($note)) $say("the cabling was taken over, but $mark could not be written; the copy runs again next time and changes nothing.");
+$say('took over the cabling confirmed in QNAP Expansion: ' . count($added) . ' unit(s) added' . ($kept ? ", $kept already set here (kept)" : '') . '.');
+exit(0);

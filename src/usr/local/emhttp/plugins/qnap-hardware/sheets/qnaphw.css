@@ -26,3 +26,13 @@
 .qhw .qhw-chart { max-width: 1200px; }
 .qhw .uplot, .qhw .u-legend { color: inherit; }
 .qhw .qhw-report { width: 100%; max-width: 72em; font-family: monospace; font-size: 0.9em; box-sizing: border-box; }
+/* Hardware, Status (from QNAP Expansion's Status tab, 2026-12-18) */
+.qhw .qhw-verdict { margin: 8px 0 12px; }
+.qhw table.qhw-checks th[scope=row] { width: 14em; white-space: nowrap; }
+.qhw table.qhw-checks td.qhw-nowrap { width: 7em; }
+.qhw .qhw-nowrap { white-space: nowrap; }
+.qhw details.qhw-notes { max-width: 62em; margin: 8px 0 16px; }
+.qhw details.qhw-notes summary { cursor: pointer; }
+/* Locate in the bay map: the button keeps the row as tall as the others */
+.qhw td.enc-act { white-space: nowrap; text-align: right; padding-top: 0; padding-bottom: 0; }
+.qhw td.enc-act input.enc-loc { margin: 0; padding: 2px 10px; }

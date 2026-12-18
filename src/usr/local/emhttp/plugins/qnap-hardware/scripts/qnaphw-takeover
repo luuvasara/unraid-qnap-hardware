@@ -1,0 +1,35 @@
+#!/bin/bash
+# qnaphw-takeover - run by the install, after the package is in place. QNAP Expansion became part of QNAP Hardware on
+# 2026-12-18 (its Status checks are on the Hardware tab, Locate and the cabling on the Overview tab). This
+#  1. copies the cabling confirmed in QNAP Expansion into this plugin's settings, once (scripts/qnaphw-migrate);
+#  2. removes QNAP Expansion with Unraid's own command, "plugin remove qnap-expansion.plg": that runs its remove method
+#     (its package goes, its settings stay on the flash) and moves its .plg to /boot/config/plugins-removed, so it is not
+#     installed again at the next boot. A .plg on the flash that is not installed is moved there the same way.
+# Never fails the install: every failure is said on stdout (the install window and the boot log show it) and the script goes on.
+# Exit status: 0 all done, 1 a step was not done. Test hooks: DRIVEMAP_ROOT (a captured tree), QNAPHW_BIN_PLUGIN, QNAPHW_BIN_PHP.
+set -u
+R=${DRIVEMAP_ROOT:-}; R=${R%/}
+PLUGIN=${QNAPHW_BIN_PLUGIN:-/usr/local/sbin/plugin}
+PHP=${QNAPHW_BIN_PHP:-php}
+HERE=$(cd "$(dirname "$0")" && pwd)
+OLD=qnap-expansion.plg
+rc=0
+"$PHP" "$HERE/qnaphw-migrate" || rc=1
+if [ -L "$R/var/log/plugins/$OLD" ]; then
+  echo "qnap-hardware: QNAP Expansion is now part of QNAP Hardware. Removing QNAP Expansion; its settings stay on the flash."
+  if timeout 120 "$PLUGIN" remove "$OLD"; then
+    echo "qnap-hardware: QNAP Expansion removed."
+  else
+    echo "qnap-hardware: QNAP Expansion could not be removed (exit status $?). Remove it on the Plugins page; QNAP Hardware works either way."
+    rc=1
+  fi
+elif [ -f "$R/boot/config/plugins/$OLD" ]; then
+  # on the flash but not installed: what "plugin remove" does with the file, so it is not installed at the next boot
+  if mkdir -p "$R/boot/config/plugins-removed" && mv -f "$R/boot/config/plugins/$OLD" "$R/boot/config/plugins-removed/$OLD"; then
+    echo "qnap-hardware: QNAP Expansion is now part of QNAP Hardware; its plugin file was moved to /boot/config/plugins-removed."
+  else
+    echo "qnap-hardware: the plugin file of QNAP Expansion could not be moved to /boot/config/plugins-removed. Remove the plugin on the Plugins page."
+    rc=1
+  fi
+fi
+exit $rc

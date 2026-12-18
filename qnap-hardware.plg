@@ -1,20 +1,28 @@
 <?xml version='1.0' standalone='yes'?>
 <!DOCTYPE PLUGIN [
   <!ENTITY name    "qnap-hardware">
-  <!ENTITY author  "QNAP Hardware project">
-  <!ENTITY version "2026.12.16b">
+  <!ENTITY author  "luuvasara">
+  <!ENTITY version "2026.12.18a">
   <!ENTITY gitURL  "https://raw.githubusercontent.com/luuvasara/unraid-qnap-hardware/main">
   <!ENTITY pluginURL "&gitURL;/qnap-hardware.plg">
   <!ENTITY pkg     "qnap-hardware-&version;-x86_64-1.txz">
   <!ENTITY pkgURL  "&gitURL;/packages/&pkg;">
-  <!ENTITY md5     "c53b02269e767adc420e8e8fb966f3a7">
+  <!ENTITY md5     "041ce2e093fce93df50d711d879a5e1d">
 ]>
-<!-- QNAP Hardware: the overview, history, inventory and report of a QNAP TL-D1600S JBOD enclosure. The enclosure geometry is a
-     profile of the plugin kit; the pages read sysfs and Unraid's own state. One cron line (a history sample a minute, RAM only)
-     while HISTORY=yes. Bump &version; on EVERY change; &md5; is filled in by build.sh from the built txz, never by hand. -->
+<!-- QNAP Hardware: everything the server can see of a QNAP TL-D1600S JBOD enclosure (overview, Locate, cabling, history, card
+     checks, inventory, report). QNAP Expansion is part of it since 2026.12.18a: the install takes over its confirmed cabling and
+     removes it (scripts/qnaphw-takeover). The enclosure geometry is a profile of the plugin kit; the pages read sysfs and Unraid's
+     own state. One cron line (a history sample a minute, RAM only) while HISTORY=yes. Bump &version; on EVERY change; &md5; is filled in by build.sh from the built txz, never by hand. -->
 <PLUGIN name="&name;" author="&author;" version="&version;" min="6.12.0" launch="Utilities/QnapHW" icon="qnap-hardware.png" pluginURL="&pluginURL;" support="https://github.com/luuvasara/unraid-qnap-hardware/issues">
 
 <CHANGES>
+###2026.12.18a
+- QNAP Expansion is now part of QNAP Hardware: one plugin shows everything the server can see of the enclosure.
+- Overview: Locate in the bay map reads a drive for 20 seconds so its activity light flashes; it only reads, and asks first when the drive is in standby. Under the bay map, confirm the cabling (which controller of the card feeds which group of bays).
+- Hardware: a Status section at the top checks the card (found, PCI ids and subsystem), its ahci driver, its PCIe links and error counters, the drives' SATA links and the cabling, with one verdict.
+- Installing this version on a server with QNAP Expansion: the cabling confirmed there is copied into this plugin's settings once (a unit already set here keeps its setting), and QNAP Expansion is removed with Unraid's own plugin remove. Its settings folder stays on the flash.
+- The plugin's author shows as luuvasara.
+- After updating, reload the Overview page; nothing needs restarting.
 ###2026.12.16b
 - Main page: the bay label's tooltip shows at every pointer position in Firefox; before, moving the pointer inside the label hid it.
 - After updating, reload the Main page; nothing needs restarting.
@@ -102,7 +110,8 @@ done
 </FILE>
 
 <!-- post-install: default settings once, the history cron line (Unraid's update_cron reads plugin cron files only of plugins
-     listed in /var/log/plugins, which this plugin is once the install finishes: so it runs detached, a few seconds later).
+     listed in /var/log/plugins, which this plugin is once the install finishes: so it runs detached, a few seconds later),
+     then the take-over of QNAP Expansion (its cabling once, then "plugin remove qnap-expansion.plg" if it is installed).
      Never fails: a failing Run at boot moves the .plg to plugins-error. -->
 <FILE Run="/bin/bash">
 <INLINE>
@@ -111,7 +120,8 @@ P=/usr/local/emhttp/plugins/&name;
 setsid bash -c "sleep 10; $P/scripts/qnaphw-apply" &lt;/dev/null &gt;/dev/null 2&gt;&amp;1 &amp;
 MODE=; OLD=
 read -r MODE OLD 2&gt;/dev/null &lt;/var/run/&name;/install-from
-FIRST_RUN="Utilities, QNAP Hardware shows the enclosure. Install QNAP Expansion too for the card checks, Locate and the cabling check." \
+$P/scripts/qnaphw-takeover || echo "qnap-hardware: the install goes on; see the lines above."
+FIRST_RUN="Utilities, QNAP Hardware shows the enclosure. Confirm the cabling once on the Overview tab with Locate, so every drive is shown in its bay." \
   $P/kit/install-notes.sh "&version;" "$MODE" "$OLD" || true
 rm -f /var/run/&name;/install-from
 exit 0

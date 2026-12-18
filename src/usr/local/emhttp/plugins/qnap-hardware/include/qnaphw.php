@@ -1,7 +1,8 @@
 <?php
 /* qnaphw.php - shared by the pages, endpoints and scripts of qnap-hardware. READ-ONLY: everything comes from sysfs and
  * Unraid's state files through the plugin kit (kit/EnclosureView.php); no command is run and no drive is opened.
- * The cabling of each unit is the one confirmed with Locate, in this plugin or in QNAP Expansion (the kit reads both). */
+ * The cabling of each unit is the one confirmed with Locate on the Overview tab; one confirmed in QNAP Expansion before it
+ * became part of this plugin is taken over at install (scripts/qnaphw-migrate), and the kit still reads its file. */
 require_once dirname(__DIR__) . '/kit/EnclosureView.php';
 
 const QNAPHW = 'qnap-hardware';
@@ -11,7 +12,7 @@ const QNAPHW_HISTORY_LINES = 1440;   // one sample a minute: 24 h
 function qnaphw_root(): string { return rtrim((string)(getenv('DRIVEMAP_ROOT') ?: ''), '/'); }
 function qnaphw_cfgdir(): string { return qnaphw_root() . '/boot/config/plugins/' . QNAPHW; }
 function qnaphw_run(): string { return (string)(getenv('QNAPHW_RUN') ?: (qnaphw_root() . '/var/run/' . QNAPHW)); }
-function qnaphw_h($s): string { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); }
+function qnaphw_h($s): string { return htmlspecialchars((string)$s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }
 
 /* the cfg, whitelisted: a value that is not allowed falls back to the default */
 function qnaphw_cfg(): array {
