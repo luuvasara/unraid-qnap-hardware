@@ -37,8 +37,8 @@ $qsmart = ['healthy' => 'fa-thumbs-o-up green-text', 'error' => 'fa-thumbs-o-dow
   <dt>Health</dt><dd><?php if ($bad): ?><i class="fa fa-warning orange-text" aria-hidden="true"></i> <?=qnaphw_h(implode(', ', array_map(function ($b) { return "{$b['bay']}: " . ($b['smart']['state'] === 'error' || $b['smart']['state'] === 'failed' ? "SMART {$b['smart']['text']}" : $b['state_text']); }, $bad)))?><?php elseif (!$gone): ?><i class="fa fa-check green-text" aria-hidden="true"></i> no drive with errors<?php endif; ?>
 <?php if ($gone): ?><?=$bad ? '<br>' : ''?><i class="fa fa-warning orange-text" aria-hidden="true"></i> <?=implode('<br>', array_map('qnaphw_h', $gone))?><?php endif; ?></dd>
   <dt>Card link</dt><dd><?php if ($down): ?><i class="fa fa-warning orange-text" aria-hidden="true"></i> <?=qnaphw_h(implode('; ', array_map(function ($l) { return "{$l['name']} trained down ({$l['state']})"; }, $down)))?><?php else: ?><i class="fa fa-check green-text" aria-hidden="true"></i> <?=qnaphw_h(enclosure_link_text($u['links'][0]['speed'] ?? null, $u['links'][0]['width'] ?? null))?>, all links at full speed<?php endif; ?></dd>
-  <dt>Cabling</dt><dd><?php if (!$mapped): ?>the bays of this enclosure are not mapped yet: its drives are listed by the card's controller and port<?php elseif ($u['confirmed']): ?><i class="fa fa-check green-text" aria-hidden="true"></i> confirmed: every drive is shown in its bay<?php else: ?><i class="fa fa-warning orange-text" aria-hidden="true"></i> not confirmed: Locate a drive below and check that its light flashes in the bay shown, then confirm the cabling under the bay map<?php endif; ?></dd>
-  <dt>Fans and LEDs</dt><dd>run by the enclosure itself; not visible to the server</dd>
+  <dt>Cabling</dt><dd><?php if (!$mapped): ?>the bays of this enclosure are not mapped yet: its drives are listed by the card's controller and port<?php elseif ($u['confirmed']): ?><i class="fa fa-check green-text" aria-hidden="true"></i> confirmed: every drive is shown in its bay<?php else: ?><i class="fa fa-warning orange-text" aria-hidden="true"></i> not confirmed: Locate a drive below and check that its light shows short dark flashes in the bay shown, then confirm the cabling under the bay map<?php endif; ?></dd>
+  <dt>Fans and LEDs</dt><dd>run by the enclosure itself; not visible to the server. A drive light is green with a drive in the bay, shows short dark flashes while the drive is read, and is off for an empty bay; standby looks the same as idle</dd>
 </dl>
 
 <div class="qhw-scroll"><table class="unraid qhw-t">
@@ -60,7 +60,7 @@ $qsmart = ['healthy' => 'fa-thumbs-o-up green-text', 'error' => 'fa-thumbs-o-dow
 <?php endforeach; ?>
 </tbody></table></div>
 <p class="enc-msg" data-enc="locout" role="status" aria-live="polite"></p>
-<p class="qhw-p">Locate reads the drive for <?=DriveLocate::SECONDS?> seconds, so its activity light flashes and you can find it in the enclosure. It only reads, nothing is written; for a drive in standby it asks first, because the read spins it up.</p>
+<p class="qhw-p">Locate reads the drive for <?=DriveLocate::SECONDS?> seconds, so you can find it in the enclosure: its drive light stays green and shows short dark flashes while it is read. Watch for the flashes in one bay, not for a colour. It only reads, nothing is written; for a drive in standby it asks first, because the read spins it up, and the flashes start once the drive has spun up.</p>
 
 <?php if ($mapped): ?>
 <form class="qhw-cab" id="qhw-cabling-<?=$uid?>" data-enc="cabling" data-switch="<?=qnaphw_h($u['switch'])?>">

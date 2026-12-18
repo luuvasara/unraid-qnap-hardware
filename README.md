@@ -11,7 +11,7 @@ QNAP Expansion is part of this plugin since version 2026.12.18a. Installing QNAP
 | | |
 |---|---|
 | Overview | a live drawing of the enclosure as it looks, front and rear, with its bays as labelled (HDD1-HDD12, SSD1-SSD4), each drive with its Unraid slot, temperature and state as Unraid last read them, redrawn every 10 seconds; one card per unit; the bay map. No drive is woken |
-| Locate | in the bay map: reads one drive for 20 seconds so its activity light flashes; it only reads, and asks first when the drive is in standby |
+| Locate | in the bay map: reads one drive for 20 seconds, so its green drive light shows short dark flashes in that one bay; it only reads, and asks first when the drive is in standby |
 | Cabling | which controller of the card feeds which group of bays depends on how the four cables are plugged; confirm yours once under the bay map, and every drive is shown in its bay |
 | Main page | the bay ("Q-HDD3", Q for QNAP) after each drive's name in the enclosure; its tooltip names the bay, the enclosure and this plugin (setting on the Overview tab) |
 | History | drive temperatures per bay over 1, 6 or 24 hours, one sample a minute kept in RAM, with the same numbers as a table (on by default; set it to No on the Overview tab and nothing runs in the background) |
@@ -23,7 +23,19 @@ No driver of its own and no daemon: the pages read the card and Unraid's own sta
 
 ### Fans and LEDs
 
-The enclosure runs its fans itself, from the fan switch at the back (Auto follows its own temperature), and drives its status and drive lights itself. The server has no way to reach them: the card shows no SES device and no USB link, and its controllers offer no enclosure management. So this plugin does not control them, and the Hardware tab says so. To find a drive, use Locate on the Overview tab.
+The enclosure runs its fans itself, from the fan switch at the back (Auto follows its own temperature), and drives its status and drive lights itself. The server has no way to reach them: the card shows no SES device and no USB link, and its controllers offer no enclosure management. So this plugin does not control them, and the Hardware tab says so.
+
+What a drive light shows, as seen on a TL-D1600S:
+
+| Bay | Drive light |
+|---|---|
+| a drive in the bay | green |
+| the drive is being read | green with short dark flashes |
+| the drive is in standby or spinning up | green, the same as idle |
+| Locate | the same short dark flashes, in that one bay, for 20 seconds |
+| empty | off |
+
+QNAP's user guide describes the light flashing green and red while data is accessed, and red for a drive error; in our tests it never turned red. To find a drive, use Locate on the Overview tab and watch for the dark flashes.
 
 ## Supported hardware
 

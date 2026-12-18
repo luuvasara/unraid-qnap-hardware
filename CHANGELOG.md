@@ -2,6 +2,10 @@
 
 Copied by the build from the <CHANGES> block of qnap-hardware.plg; edit the .plg, not this file.
 
+## 2026.12.18b
+- Overview, Hardware tab and README: the drive lights are described as they look on the enclosure. A drive light is green with a drive in the bay, shows short dark flashes while the drive is read, and is off for an empty bay; standby and spin-up look the same as idle.
+- Locate: the help says what to watch for, short dark flashes in one bay; for a drive in standby they start once it has spun up.
+- After updating, reload the Overview page; nothing needs restarting.
 ## 2026.12.18a
 - QNAP Expansion is now part of QNAP Hardware: one plugin shows everything the server can see of the enclosure.
 - Overview: Locate in the bay map reads a drive for 20 seconds so its activity light flashes; it only reads, and asks first when the drive is in standby. Under the bay map, confirm the cabling (which controller of the card feeds which group of bays).
